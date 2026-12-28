@@ -1,0 +1,178 @@
+{
+  const $ = id => document.getElementById(id);
+  const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const FUENTES = [['CRM','M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-4 3-7 8-7s8 3 8 7'],['Tienda en línea','M2 3h3l3 12h10l3-9H6M9 20h.01M17 20h.01'],['ERP','M4 21V4h9v17M13 9h7v12M2 21h20M7 8h3M7 12h3M7 16h3M16 13h1M16 17h1'],['Call center','M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4c0 1-1 2-2 2C11 21 3 13 3 5c0-1 1-2 2-2'],['Bases de datos','M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0'],['Excel','M5 2h9l5 5v15H5zM14 2v5h5M8 12h8M8 17h8M12 12v5'],['Formularios','M5 4h14v18H5zM9 2h6v4H9zM9 11h6M9 16h6'],['Mapas','M12 22s7-7 7-13a7 7 0 0 0-14 0c0 6 7 13 7 13M12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4']];
+
+  // Menú del celular
+  const abre = $('abre'), menu = $('menu');
+  const ver = si => { menu.classList.toggle('ver', si); abre.setAttribute('aria-expanded', si); };
+  abre.addEventListener('click', () => ver(abre.getAttribute('aria-expanded') !== 'true'));
+  menu.addEventListener('click', e => { if (e.target.closest('a')) ver(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') ver(false); });
+
+  // Soluciones: [id, nombre, promesa, texto, puntos]
+  const SOL = [
+    ["conecta", "Conecta", "Toda tu empresa en un solo lugar.", "Tu CRM, tu ERP, tu tienda, tus bases de datos, tus formularios y los Excel de siempre llegan cada día a tu propia cuenta de Snowflake.", ["Una fuente nueva se suma con tres fichas cortas", "Tu gente sigue trabajando igual", "Todas las áreas leen la misma cifra"]],
+    ["control", "Control", "El error se queda en la puerta.", "Cada archivo se revisa antes de entrar. Si algo viene mal, el sistema lo detiene y te dice qué línea corregir.", ["Con tus reglas: importes, fechas y duplicados", "La corrige quien conoce los datos", "Una página te dice si hoy puedes usar tus cifras"]],
+    ["grupo", "Grupo", "Cada país a su manera. Una cifra para todo el grupo.", "Describimos tu negocio una vez y llevamos esa descripción a cada sucursal, empresa o país. La diseñamos con tu equipo, y el siguiente se suma con sus propias fichas.", ["Venta, margen e inventario significan lo mismo en todas partes", "Cada quien ve lo suyo y la dirección ve el conjunto", "Preparada para abrir, comprar y crecer"]],
+    ["migra", "Migra", "Tu historia viene contigo.", "Pasamos tu base de datos a Snowflake con sus tablas, sus años de historia y sus cálculos, mientras tu sistema de hoy sigue encendido.", ["Desde SQL Server, PostgreSQL, MySQL y otras", "Los totales se comparan hasta que coinciden", "El cambio ocurre el día que tú lo apruebas"]],
+    ["evidencia", "Evidencia", "La respuesta para el auditor ya está escrita.", "Qué entró, qué se detuvo, qué cambió, cuándo y quién dijo que sí. Queda registrado mientras tu equipo trabaja.", ["Cada cambio lleva autor y aprobación", "Cada informe muestra de qué tablas sale", "Los datos de una persona se borran con una orden"]],
+    ["agentes", "Agentes", "Inteligencia artificial que espera tu sí.", "El Reparador propone cómo corregir una carga. El Analista te cuenta qué cambió. El Guardián de costos encuentra gasto que no aporta.", ["Una persona aprueba cada propuesta", "Tú eliges el modelo y el tope de gasto", "Son planes extra: sumas los que quieras, cada uno con su costo"]]
+  ];
+  $('lista').innerHTML = SOL.map(([id, n, p, t, l]) => `<article id="${id}"><h3><small>Certera</small>${n}</h3><p class="promesa">${p}</p><p>${t}</p><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></article>`).join('');
+
+  // Productos: [forma, nombre, pregunta, texto, puntos]
+  const PRO = [
+    ["insignia", "Negocio", "¿Cuánto gané ayer?", "Vendes y facturas. A las 7:00 tu celular te dice cuánto vendiste, cuánto te quedó y qué hacer hoy. Para tiendas, pulperías, talleres y comedores.", ["Caja, inventario y facturas en un solo lugar, con Odoo", "Te dice qué comprar, a quién cobrar y qué factura revisar", "Tu empleado ve qué comprar. Tus ganancias, solo tú"]],
+    ["ancho", "Pregunta", "¿Cómo vamos hoy?", "Escribes por WhatsApp, en español o en inglés, y recibes la cifra con su fuente. Si el dato no alcanza para responder, te lo dice.", []],
+    ["alto", "Cobros", "¿Por qué no nos han pagado?", "Cada factura atrasada tiene un motivo. Certera lo encuentra al cruzar tus facturas, tus entregas y tu banco, prepara la solución, se la pasa a quien la resuelve y comprueba que el dinero llegó.", []],
+    ["alto", "Obra", "¿Cuánto nos va a costar de verdad?", "Cualquier IA puede leer una licitación. Certera la compara con las obras que tú ya terminaste: qué costó más de lo previsto, con quién ganas y quién te cumple. Cada obra que cierras mejora la siguiente oferta.", []],
+    ["ancho", "Clientes", "¿Qué cliente está por irse?", "Casi nunca avisan: piden menos, dejan un producto, tardan más en volver. Certera compara cada compra con la costumbre de ese cliente y te dice a quién llamar hoy y por qué. Con las ventas que ya tienes registradas.", []],
+    ["ancho", "Voz", "¿Por qué llaman tus clientes?", "Escucha todas las conversaciones de tu call center y te muestra lo que se repite, lo que molesta y la venta que se escapó. Siempre con los avisos y permisos que pide la ley.", []]
+  ];
+  const ISO = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M85.32 26.18A42.6 42.6 0 1 0 85.32 73.82L71.06 64.2A25.4 25.4 0 1 1 71.06 35.8Z"/><circle class="punto" cx="84" cy="50" r="11.2"/></svg>';
+  $('estante').innerHTML = PRO.map(([f, n, q, t, l]) => `<article class="pro ${f === 'alto' ? '' : 'ancho'}"><div class="texto"><p class="marca">${ISO}Certera ${n}</p><h3>${q}</h3><p>${t}</p>${l.length ? `<ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}<a class="ir" href="#contacto" data-prod="${n}" aria-label="Quiero verlo: Certera ${n}">Quiero verlo</a></div><div class="app" data-app="${n}"><div class="vista" aria-live="polite"></div><div class="botones" role="group" aria-label="Ejemplos de Certera ${n}"></div></div></article>`).join('');
+
+  // Demostraciones: cada botón muestra un ejemplo distinto
+  const linea = (g, s, d) => `<p class="g">${g}</p><p>${s}</p>${d ? `<small>${d}</small>` : ''}`;
+  const tramos = (v, i) => `<div class="tramos" aria-hidden="true">${v.map((x, k) => `<i class="${k === i ? 'on' : ''}" style="flex:${x}"></i>`).join('')}</div>`;
+  const par = (a, b, sube) => `<div class="par"><small>Previsto: ${a} mil USD</small><div style="width:${a / 1.6}%"></div><small>Costo real: ${b} mil USD</small><div class="${sube ? 'r' : 'a'}" style="width:${b / 1.6}%"></div></div>`;
+  const ritmo = (v, n) => `<div class="ritmo" aria-hidden="true">${v.map((x, k) => `<i class="${k >= v.length - n ? 'b' : ''}" style="height:${x}%"></i>`).join('')}</div>`;
+  const onda = (de, a) => `<div class="onda" aria-hidden="true">${Array.from({ length: 44 }, (_, k) => `<i class="${k >= de && k < a ? 'on' : ''}" style="height:${18 + 76 * Math.abs(Math.sin(k * 1.7) * Math.cos(k * .43))}%"></i>`).join('')}</div>`;
+  const chat = (p, r, f) => `<p class="globo yo">${p}</p><p class="globo">${r}<small>${f}</small></p>`;
+  const DEMO = {
+    Negocio: [['Ayer', linea('L&nbsp;8.450', 'Vendiste ayer. Te quedaron <b>L&nbsp;2.130</b> de ganancia.', 'Resumen de las 7:00')], ['Qué comprar', linea('Café molido', 'Quedan 12 bolsas. A este ritmo se acaban el jueves.', 'Pide 40 hoy')], ['A quién cobrar', linea('L&nbsp;1.200', 'Te debe La Esquina desde hace 18 días.', 'Es la cuenta más atrasada')]],
+    Pregunta: [['¿Cuánto vendimos?', chat('¿Cuánto vendimos ayer?', 'Ayer vendiste 33.354 USD.', 'Fuente: pedidos, carga completa')], ['¿Qué tienda va mejor?', chat('¿Qué tienda va mejor este mes?', 'La tienda Norte, con 88.200 USD.', 'Fuente: ventas por tienda, hasta ayer')], ['¿Y las devoluciones?', chat('¿Cuántas devoluciones hubo hoy?', 'Todavía no puedo responder: el archivo de hoy no ha llegado.', 'Último dato: ayer')]],
+    Cobros: [['Falta la entrega', '<p class="g">18.400 USD</p>' + tramos([18.4, 11.2, 7.6], 0) + '<p>El cliente no paga porque falta la firma de entrega. Se la pedimos a bodega.</p>'], ['Error en la factura', '<p class="g">11.200 USD</p>' + tramos([18.4, 11.2, 7.6], 1) + '<p>El número de orden no coincide. La corrección está lista para que la apruebes.</p>'], ['Ya pagó', '<p class="g">7.600 USD</p>' + tramos([18.4, 11.2, 7.6], 2) + '<p>El pago está en el banco, sin factura asignada. Lo unimos y se cierra el caso.</p>']],
+    Obra: [['Concreto', par('120', '148', true) + '<p>En tus tres últimas obras costó más de lo previsto.</p>'], ['Acero', par('90', '92', true) + '<p>Casi siempre aciertas. Puedes mantener el cálculo.</p>'], ['Mano de obra', par('75', '68', false) + '<p>Costó menos con la misma cuadrilla.</p>']],
+    Clientes: [['Café del Valle', ritmo([82, 78, 85, 80, 60, 38, 20], 3) + '<p>Compraba cada semana y lleva tres pedidos cada vez más pequeños. Llámale hoy.</p>'], ['Tienda Sol', ritmo([50, 54, 49, 56, 60, 66, 72], 0) + '<p>Va en aumento. No necesita una llamada.</p>'], ['Súper del Lago', ritmo([70, 72, 68, 71, 69, 73, 34], 1) + '<p>Dejó de pedir un producto. Vale la pena preguntarle por qué.</p>']],
+    Voz: [['Lo que se repite', onda(4, 14) + '<p>«Quiero saber dónde está mi pedido».</p><small>El motivo más frecuente de la semana</small>'], ['Lo que molesta', onda(17, 27) + '<p>«Es la tercera vez que llamo por lo mismo».</p><small>El cliente tuvo que repetir su caso</small>'], ['La venta perdida', onda(31, 41) + '<p>«¿Y no lo tienen en otra talla?»</p><small>Nadie le ofreció una alternativa</small>']]
+  };
+  document.querySelectorAll('[data-app]').forEach(a => {
+    const d = DEMO[a.dataset.app], vista = a.querySelector('.vista'), bs = a.querySelector('.botones');
+    bs.innerHTML = d.map(([n]) => `<button type="button">${n}</button>`).join('');
+    const poner = i => { vista.innerHTML = d[i][1]; [...bs.children].forEach((o, k) => o.setAttribute('aria-pressed', k === i)); };
+    [...bs.children].forEach((o, i) => o.addEventListener('click', () => poner(i)));
+    poner(0);
+  });
+
+  // Industrias
+  const RUBROS = [['Comercio', '¿Qué producto se va a acabar esta semana?'], ['Distribución', '¿Qué cliente está pidiendo menos que antes?'], ['Restaurantes', '¿Qué plato vende mucho y deja poco?'], ['Construcción', '¿Qué obra está costando más de lo previsto?'], ['Salud', '¿Cuánto espera un paciente para su cita?'], ['Finanzas', '¿Coincide el cierre con lo que dice el banco?'], ['Call center', '¿Por qué llaman dos veces por lo mismo?']];
+  $('rubros').innerHTML = RUBROS.map(([n]) => `<button type="button">${n}</button>`).join('');
+  const rubro = i => { $('cuestion').textContent = RUBROS[i][1]; [...$('rubros').children].forEach((o, k) => o.setAttribute('aria-pressed', k === i)); };
+  [...$('rubros').children].forEach((o, i) => o.addEventListener('click', () => rubro(i)));
+  rubro(0);
+
+  // Contacto: el mensaje se escribe con lo que el visitante elige
+  const elegido = { f1: new Set(), f2: new Set() };
+  const OPC = { f1: [...SOL.map(s => s[1]), ...PRO.map(p => p[1])], f2: ['Excel', 'CRM', 'ERP', 'Tienda en línea', 'Base de datos', 'Formularios', 'No lo sé todavía'] };
+  const y = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l.at(-1);
+  const correo = () => { $('correo').href = 'mailto:joaquin.statmolina@gmail.com?subject=' + encodeURIComponent('Quiero conocer Certera') + '&body=' + encodeURIComponent($('txt').value); };
+  const escribir = () => {
+    const a = [...elegido.f1], b = [...elegido.f2], duda = b.includes('No lo sé todavía'), sitios = b.filter(z => z !== 'No lo sé todavía');
+    $('txt').value = 'Hola, Joaquín. Vi el sitio de Certera y ' + (a.length ? 'me interesa ' + y(a.map(z => 'Certera ' + z)) : 'quiero saber por dónde empezar') + '.' + (sitios.length ? ' Hoy la información está en ' + y(sitios) + '.' : duda ? ' Todavía no sé bien dónde está toda la información.' : '') + ' ¿Tienes media hora esta semana?';
+    correo();
+  };
+  const marcar = (g, n, si) => { si ? elegido[g].add(n) : elegido[g].delete(n); [...$(g).children].find(o => o.textContent === n).setAttribute('aria-pressed', si); };
+  for (const g of ['f1', 'f2']) {
+    $(g).innerHTML = OPC[g].map(n => `<button type="button" aria-pressed="false">${n}</button>`).join('');
+    $(g).addEventListener('click', e => { const o = e.target.closest('button'); if (o) { marcar(g, o.textContent, !elegido[g].has(o.textContent)); escribir(); } });
+  }
+  document.querySelectorAll('[data-prod]').forEach(o => o.addEventListener('click', () => { marcar('f1', o.dataset.prod, true); escribir(); }));
+  $('txt').addEventListener('input', correo);
+  $('copiar').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('txt').value); $('copiado').textContent = 'Mensaje copiado.'; }
+    catch { $('txt').select(); $('copiado').textContent = 'Selecciona el texto y cópialo con Ctrl + C.'; }
+  });
+  escribir();
+
+  // Portada: tres cifras y, al final, una sola
+  const CIFRAS = [['1.248.300', 'según ventas'], ['1.193.750', 'según contabilidad'], ['1.305.120', 'según la tienda en línea'], ['1.236.480', 'según todos: una sola respuesta', true]];
+  let turno = 0;
+  const cifra = () => { const [n, q, una] = CIFRAS[turno]; $('cifra').textContent = n; $('cifra').classList.toggle('una', !!una); $('quien').textContent = q; turno = (turno + 1) % CIFRAS.length; setTimeout(cifra, una ? 4200 : 1700); };
+  if (!quieto) cifra();
+
+  // El robot saluda cuando termina de cargar la animación
+  if (!quieto) addEventListener('load', () => { const i = new Image(); i.onload = () => { $('robot').src = i.src; }; i.src = 'robot.webp'; });
+
+  // Video: Full HD en pantallas grandes; si falla, la versión ligera
+  const v = $('v'), b = $('b'), m = $('m');
+  const LIGERO = '../video-ligero-2-38.mp4', HD = '../video-2-38.mp4';
+  let hd = innerWidth * Math.min(devicePixelRatio, 2) >= 1300;
+  if (hd) v.src = HD;
+  const decir = t => { m.textContent = t; m.hidden = !t; };
+  const reproducir = () => { b.hidden = true; v.controls = true; decir('Cargando…'); v.play().catch(e => { if (e.name === 'NotAllowedError') { b.hidden = false; decir(''); } }); };
+  v.addEventListener('error', () => {
+    if (hd) { hd = false; v.src = LIGERO; if (b.hidden) reproducir(); }
+    else { decir(''); m.innerHTML = 'No se pudo cargar el video. <a href="' + LIGERO + '">Ábrelo aquí</a>.'; m.hidden = false; }
+  });
+  v.addEventListener('waiting', () => decir('Cargando…'));
+  v.addEventListener('playing', () => decir(''));
+  v.addEventListener('play', () => { b.hidden = true; });
+  b.addEventListener('click', reproducir);
+  $('irvideo').addEventListener('click', reproducir);
+
+
+  // Control: datos que pasan por el escudo
+  const c = $('flujo'), x = c.getContext('2d'), estado = $('estado'), boton = $('malo');
+  let W = 0, H = 0, visible = false, fase = 'bien', desde = 0, rojo = 0, reloj = 0, antes = 0, pedido = 0;
+  const AZUL = '77,156,255', ROJO = '255,110,106';
+  const medir = () => { const d = Math.min(devicePixelRatio, 2); W = c.clientWidth; H = c.clientHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); pintar(); };
+  const P = () => { const ancho = W > 460; return { ancho, x0: ancho ? 142 : 22, gx: W * (ancho ? .54 : .44), sx: W * (ancho ? .8 : .73), ix: W - 18, r: ancho ? 46 : 34, cy: H / 2 }; };
+  const y0 = i => H * (.1 + .8 * i / 7);
+  const curva = (i, k, p) => { const u = 1 - k, a = p.x0, d = p.gx, m1 = a + (d - a) * .55, ye = p.cy + (i - 3.5) * H * .035; return [u*u*u*a + 3*u*u*k*m1 + 3*u*k*k*(m1) + k*k*k*d, u*u*u*y0(i) + 3*u*u*k*y0(i) + 3*u*k*k*ye + k*k*k*ye]; };
+  const punto = (X, Y, r, col, a = 1) => { x.fillStyle = `rgba(${col},${.22 * a})`; x.beginPath(); x.arc(X, Y, r * 2.8, 0, 7); x.fill(); x.fillStyle = `rgba(${col},${a})`; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); };
+  const texto = (t, X, Y, al, tam = 15, col = '#d5e1f8', peso = 500) => { x.font = `${peso} ${tam}px Inter, system-ui, sans-serif`; x.textAlign = al; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(t, X, Y); };
+  const MALO = 5;
+  function pintar() {
+    if (!W) return;
+    const p = P(), t = reloj; x.clearRect(0, 0, W, H);
+    x.lineWidth = 1.4;
+    for (let i = 0; i < 8; i++) {
+      x.strokeStyle = `rgba(${AZUL},.38)`; x.beginPath();
+      for (let k = 0; k <= 24; k++) { const [X, Y] = curva(i, k / 24, p); k ? x.lineTo(X, Y) : x.moveTo(X, Y); }
+      x.lineTo(p.sx - p.r, p.cy + (i - 3.5) * H * .022); x.stroke();
+      punto(p.x0, y0(i), 5, AZUL);
+      if (p.ancho) texto(FUENTES[i][0], p.x0 - 18, y0(i), 'right');
+      for (let n = 0; n < 5; n++) { const k = (t * .16 + n / 5 + i * .137) % 1; const [X, Y] = curva(i, k, p); punto(X, Y, 2.6, '150,200,255', Math.min(1, k * 8)); }
+      for (let n = 0; n < 3; n++) { const k = (t * .3 + n / 3 + i * .09) % 1; punto(p.gx + (p.sx - p.r - p.gx) * k, p.cy + (i - 3.5) * H * (.035 - .013 * k), 2.6, '150,200,255'); }
+    }
+    for (let i = 0; i < 3; i++) {
+      const Y = p.cy + (i - 1) * H * .26; x.strokeStyle = `rgba(${AZUL},.38)`; x.beginPath(); x.moveTo(p.sx + p.r, p.cy); x.bezierCurveTo((p.sx + p.ix) / 2, p.cy, (p.sx + p.ix) / 2, Y, p.ix, Y); x.stroke();
+      const k = (t * .35 + i / 3) % 1, u = 1 - k, X1 = p.sx + p.r, mx = (p.sx + p.ix) / 2; punto(u*u*u*X1 + 3*u*k*mx + k*k*k*p.ix, (u*u*u + 3*u*u*k) * p.cy + (3*u*k*k + k*k*k) * Y, 2.6, '150,200,255');
+      punto(p.ix, Y, 6, AZUL); 
+    }
+    // cuenta
+    x.fillStyle = '#0c2352'; x.strokeStyle = `rgb(${AZUL})`; x.lineWidth = 2; x.beginPath(); x.arc(p.sx, p.cy, p.r, 0, 7); x.fill(); x.stroke();
+    if (p.ancho) { texto('Tu cuenta', p.sx, p.cy, 'center', 15, '#fff', 600); } else texto('Tu cuenta', p.sx, p.cy, 'center', 13, '#fff', 600);
+    // escudo
+    const mezcla = [0, 1, 2].map(i => Math.round(+AZUL.split(',')[i] * (1 - rojo) + +ROJO.split(',')[i] * rojo)).join(','), gh = H * .27;
+    [[10, .25, 2], [0, 1, 4]].forEach(([e, a, l]) => { x.strokeStyle = `rgba(${mezcla},${a})`; x.lineWidth = l; x.beginPath(); x.ellipse(p.gx, p.cy, 18 + e, gh + e, 0, 0, 7); x.stroke(); });
+    x.fillStyle = `rgba(${mezcla},${.12 + .16 * rojo})`; x.beginPath(); x.ellipse(p.gx, p.cy, 18, gh, 0, 0, 7); x.fill();
+    texto('Control', p.gx, p.cy + gh + 28, 'center', 15);
+    // dato malo
+    const s = t - desde;
+    if (fase === 'llega' || fase === 'fuera') {
+      const [X, Y] = curva(MALO, Math.min(.86, s / 1.7 * .86), p); punto(X, Y, 8, ROJO);
+      if (fase === 'fuera') { const k = quieto ? .5 : ((t - 0) * .9) % 1; x.strokeStyle = `rgba(${ROJO},${1 - k})`; x.lineWidth = 2; x.beginPath(); x.arc(X, Y, 10 + 34 * k, 0, 7); x.stroke(); }
+    }
+    if (fase === 'pasa') { const k = Math.min(1, s / 1.6); if (k < .3) { const [X, Y] = curva(MALO, .86 + .14 * k / .3, p); punto(X, Y, 8, '190,225,255'); } else { const q = (k - .3) / .7; punto(p.gx + (p.sx - p.gx) * q, p.cy + 1.5 * H * .035 * (1 - q), 8, '190,225,255'); } }
+  }
+  const cambiar = (f, txt, mal, btn) => { fase = f; desde = reloj; estado.textContent = txt; estado.classList.toggle('mal', mal); boton.disabled = !btn; if (btn) boton.textContent = btn; };
+  const avanzar = dt => {
+    reloj += dt; const s = reloj - desde;
+    rojo += ((fase === 'fuera' ? 1 : 0) - rojo) * Math.min(1, dt * 9);
+    if (fase === 'llega' && s > 1.7) { cambiar('fuera', 'Este viene mal y se queda fuera. En la línea 6, el importe dice −249,98.', true, 'Corregir el dato'); desde = reloj - 1.7; }
+    if (fase === 'pasa' && s > 1.6) cambiar('bien', 'Corregido: 249,98. Entró una sola vez y tu informe queda completo.', false, 'Enviar otro dato malo');
+  };
+  const tick = t => { pedido = 0; const dt = Math.min(.05, (t - antes) / 1000); antes = t; avanzar(dt); pintar(); if (visible) pedir(); };
+  const pedir = () => { if (!pedido) pedido = requestAnimationFrame(tick); };
+  boton.addEventListener('click', () => {
+    if (fase === 'fuera') cambiar('pasa', 'Lo corrige quien conoce los datos…', false, '');
+    else cambiar('llega', 'Un dato con error se acerca al control…', false, '');
+    if (quieto) { avanzar(2); rojo = fase === 'fuera' ? 1 : 0; pintar(); }
+  });
+  const ro = new ResizeObserver(medir); ro.observe(c);
+  if (!quieto) { const io = new IntersectionObserver(e => { visible = e[0].isIntersecting; if (visible) { antes = performance.now(); pedir(); } }); io.observe(c); }
+  document.fonts.ready.then(pintar);
+}
