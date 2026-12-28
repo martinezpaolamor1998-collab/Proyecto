@@ -110,7 +110,6 @@
   v.addEventListener('playing', () => decir(''));
   v.addEventListener('play', () => { b.hidden = true; });
   b.addEventListener('click', reproducir);
-  $('irvideo').addEventListener('click', reproducir);
 
 
   // Control: datos que pasan por el escudo
