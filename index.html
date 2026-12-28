@@ -23,23 +23,23 @@ p{position:absolute;left:16px;right:16px;top:12px;margin:0;text-align:center;tex
 a{color:#9cc8ff}
 </style></head><body>
 <main>
-<video id="v" controls playsinline preload="metadata" poster="portada.jpg" aria-label="¿Y si todo estuviera conectado? Video de presentación de dos minutos."><source src="video-ligero-2-24.mp4" type="video/mp4"></video>
+<video id="v" controls playsinline preload="metadata" poster="portada.jpg" aria-label="¿Y si todo estuviera conectado? Video de presentación de dos minutos."><source src="video-ligero-2-24-efectos.mp4" type="video/mp4"></video>
 <button id="b" type="button" aria-label="Ver el video"><svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M2 1l19 11L2 23z" fill="currentColor"/></svg>Ver el video</button>
 <p id="m" hidden></p>
 </main>
 <script>
 {
   const v = document.getElementById('v'), b = document.getElementById('b'), m = document.getElementById('m');
-  const LIGERO = 'video-ligero-2-24.mp4';
+  const LIGERO = 'video-ligero-2-24-efectos.mp4';
   // Pantallas grandes: Full HD. Si falla, vuelve a la version ligera.
-  if (innerWidth * Math.min(devicePixelRatio, 2) >= 1300) v.src = 'video-2-24.mp4';
+  if (innerWidth * Math.min(devicePixelRatio, 2) >= 1300) v.src = 'video-2-24-efectos.mp4';
   const avisar = () => {
     m.innerHTML = 'No se pudo cargar el video. <a href="' + LIGERO + '">Ábrelo directamente aquí</a>.';
     m.hidden = false;
   };
   const reproducir = () => v.play().catch(e => { if (e.name !== 'AbortError' && e.name !== 'NotSupportedError') b.hidden = false; });
   v.addEventListener('error', () => {
-    if (v.src.endsWith('/video-2-24.mp4')) { v.src = LIGERO; if (b.hidden) reproducir(); }
+    if (v.src.endsWith('/video-2-24-efectos.mp4')) { v.src = LIGERO; if (b.hidden) reproducir(); }
     else avisar();
   });
   v.addEventListener('waiting', () => { m.textContent = 'Cargando…'; m.hidden = false; });
