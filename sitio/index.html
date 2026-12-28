@@ -65,7 +65,7 @@ section{padding-block:clamp(64px,8vw,112px)}
 
 .video{position:relative;margin-top:40px;border-radius:18px;overflow:hidden;background:#04091a;aspect-ratio:16/9;box-shadow:0 0 0 1px #234079,0 30px 90px #0f3c9455}
 .video video{width:100%;height:100%}
-.video button{position:absolute;left:6.8%;top:66%;width:max-content;height:66px;border-radius:33px;padding-inline:26px 32px;font-size:19px}
+.video button{position:absolute;left:0;right:0;margin-inline:auto;top:79%;width:max-content;height:66px;border-radius:33px;padding-inline:26px 32px;font-size:19px}
 .video p{position:absolute;inset:14px 16px auto;max-width:none;text-align:center;text-shadow:0 1px 6px #000}
 .titulo-video{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 60px;align-items:end}
 .titulo-video .intro{margin:0}
@@ -153,7 +153,7 @@ footer .caja{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 
 }
 @media(max-width:640px){
  .tres{grid-template-columns:minmax(0,1fr);gap:12px}.tres div{padding:18px 22px}
- .video button{top:60%;width:52px;height:52px;min-height:0;padding:0 0 0 4px;font-size:0;gap:0}
+ .video button{top:71%;width:52px;height:52px;min-height:0;padding:0 0 0 4px;font-size:0;gap:0}
  .fuentes ul{display:grid;grid-template-columns:1fr 1fr}
  .marca{font-size:17px}.barra .caja{gap:12px}
  .inicio .acciones .boton,.contacto .acciones .boton{width:100%}
@@ -185,9 +185,9 @@ footer .caja{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 
 
 <section id="video"><div class="caja">
  <div class="titulo-video"><h2>Míralo funcionando en menos de tres minutos</h2>
- <p class="intro">Verás cómo se conectan las fuentes, cómo se detiene un dato malo y qué hace tu equipo para sumar una fuente nueva. Tiene música y sonido.</p></div>
+ <p class="intro">Son las 8:30 y empieza la reunión. Verás por qué los datos no coinciden, cómo se conectan las fuentes, cómo se detiene un dato malo y qué hace tu equipo para sumar una fuente nueva. Tiene música y sonido.</p></div>
  <div class="video">
-  <video id="v" playsinline preload="metadata" poster="portada.jpg" aria-label="Video de presentación: ¿Y si todo estuviera conectado?"><source src="../video-ligero-2-24-escudo.mp4" type="video/mp4"></video>
+  <video id="v" playsinline preload="metadata" poster="portada.jpg" aria-label="Video de presentación: ¿Y si todo estuviera conectado?"><source src="../video-ligero-2-38.mp4" type="video/mp4"></video>
   <button class="boton" id="b" type="button" aria-label="Reproducir el video"><svg width="20" height="22" viewBox="0 0 22 24" aria-hidden="true"><path d="M2 1l19 11L2 23z" fill="currentColor"/></svg>Reproducir</button>
   <p id="m" role="status" hidden></p>
  </div>
@@ -300,7 +300,7 @@ footer .caja{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 
 
   // Video: Full HD en pantallas grandes; si falla, la versión ligera
   const v = $('v'), b = $('b'), m = $('m');
-  const LIGERO = '../video-ligero-2-24-escudo.mp4', HD = '../video-2-24-escudo.mp4';
+  const LIGERO = '../video-ligero-2-38.mp4', HD = '../video-2-38.mp4';
   let hd = innerWidth * Math.min(devicePixelRatio, 2) >= 1300;
   if (hd) v.src = HD;
   const decir = t => { m.textContent = t; m.hidden = !t; };
