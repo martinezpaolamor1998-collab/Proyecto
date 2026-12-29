@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://martinezpaolamor1998-collab.github.io/Proyecto/sitio/portada.jpg">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="preload" href="titulos.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=10">
+<link rel="stylesheet" href="estilo.css?v=11">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -28,6 +28,7 @@
   <div class="grupo"><button type="button" aria-expanded="false" aria-controls="m3">Empresa<svg class="ch" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.500 4.500L6 8l3.500-3.500"/></svg></button><div class="mega" id="m3"><div class="caja"><ul class="enlaces">
     <li><a href="#nosotros"><b>Nosotros</b><span>Misión, visión y valores</span></a></li><li><a href="#trabajo"><b>Cómo trabajamos</b><span>De la primera conversación a verlo funcionar</span></a></li><li><a href="#dudas"><b>Seguridad y preguntas</b><span>Lo que tu equipo puede comprobar</span></a></li><li><a href="#contacto"><b>Contacto</b><span>Media hora con tu caso a la vista</span></a></li></ul>
    <a class="ficha" href="#video"><b>La reunión de las 8:30</b><span>Tres áreas, tres cifras y una solución, en unos tres minutos.</span><i>Ir a la historia <svg class="fl" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.500 3.500"/></svg></i></a></div></div></div>
+  <a class="suelto" href="#precios">Precios</a>
   <a class="suelto" href="#industrias">Industrias</a>
  </nav>
  <a class="boton chico" href="#contacto">Contacto</a>
@@ -98,7 +99,26 @@
   <li><h3>Lo compruebas</h3><p>Trabaja primero en una copia de pruebas, con tus datos.</p></li>
   <li><h3>Lo enciendes</h3><p>Sale con tu aprobación, y tu equipo aprende a llevarlo con nosotros al lado.</p></li>
  </ol>
- <div class="piloto" id="piloto"><h3>Prueba estas soluciones con un piloto de una fuente</h3><p>Conectamos una fuente y un informe. Pagas la mitad al empezar, y la otra mitad cuando compruebas que carga sola, detiene un archivo malo y coincide con el origen. Si sigues, se descuenta completo de tu plan.</p><a class="boton" href="#contacto">Preguntar por el piloto</a></div>
+</div></section>
+
+<section class="precios" id="precios"><div class="caja">
+ <div class="lema"><h2>Precio cerrado y todo a tu nombre</h2><p class="intro">Empieza con un piloto de 2.400 USD, que se descuenta completo de tu plan. Los precios están en dólares y sin impuestos.</p></div>
+ <div class="modo"><div class="botones" id="pago" role="group" aria-label="Forma de pago"><button type="button" aria-pressed="true">Por resultados</button><button type="button" aria-pressed="false">En doce cuotas</button></div>
+  <label class="llave"><input type="checkbox" id="soporte"><i aria-hidden="true"></i><span>Con soporte mensual</span></label></div>
+ <div class="planes" id="planes"></div>
+ <div class="arma" id="arma">
+  <div><h3>Suma lo que necesites</h3><p class="intro">Elige tu plan y agrega extras. El total se calcula solo.</p>
+   <div class="botones" id="base" role="group" aria-label="Plan"><button type="button" aria-pressed="true">Esencial</button><button type="button" aria-pressed="false">Protegido</button></div>
+   <ul class="extras" id="extras"></ul></div>
+  <div class="cuenta" aria-live="polite"><h3 id="c-plan"></h3><ul id="c-lineas"></ul><p class="tot"><span>Una sola vez</span><b id="c-una"></b></p><p class="tot"><span>Al mes</span><b id="c-mes"></b></p><p class="dice" id="c-nota"></p><a class="boton" id="pedir" href="#contacto">Pedir este plan</a></div>
+ </div>
+ <div class="notas">
+  <div><h3>Qué es una fuente</h3><p>Un lugar que se lee con un solo acceso. Diez Excel en una carpeta son una fuente.</p></div>
+  <div><h3>Qué es una tabla vigilada</h3><p>La que usan tus informes, con sus reglas, sus avisos y su lugar en el panel. Conectas la fuente completa y pagas solo por esas tablas.</p></div>
+  <div><h3>Qué incluye el soporte</h3><p>Ocho horas al mes y las versiones nuevas. Es opcional.</p></div>
+  <div><h3>Qué se paga aparte</h3><p>El consumo de Snowflake, el servidor y el modelo de IA se pagan directamente a sus proveedores.</p></div>
+ </div>
+ <div class="piloto"><h3>¿Te interesa un producto?</h3><p>Negocio, Pregunta, Cobros, Obra, Clientes y Voz tienen cada uno su propia propuesta, con precio cerrado antes de decidir. Cuéntanos tu caso y te la enviamos.</p><a class="boton" href="#contacto" id="propuesta">Pedir mi propuesta</a></div>
 </div></section>
 
 <section class="industrias" id="industrias"><div class="caja">
@@ -116,6 +136,7 @@
   <details><summary>¿Tenemos que cambiar los sistemas que usamos?</summary><p>Sigue trabajando igual. Leemos tu CRM, tu ERP, tu tienda en línea, tus bases de datos, tus formularios y los Excel que tu gente deja en una carpeta compartida.</p></details>
   <details><summary>¿Podemos traer también nuestra base de datos actual?</summary><p>Sí, con su historia y sus cálculos. Va en la misma propuesta, con precio cerrado antes de decidir.</p></details>
   <details><summary>¿Cómo funciona el piloto?</summary><p>Conectamos una fuente y un informe. Pagas la mitad al empezar, y la otra mitad cuando compruebas que carga sola, detiene un archivo malo y coincide con el origen.</p></details>
+  <details><summary>Mi CRM tiene 80 tablas. ¿Pago por todas?</summary><p>Conectas el CRM completo como una fuente. Pagas por las tablas que usan tus informes, y las primeras 20 ya están en tu plan.</p></details>
   <details><summary>¿Tenemos que contratar todo a la vez?</summary><p>Empiezas con una solución y las otras se suman sobre lo que ya tienes. Cada producto lleva su propia propuesta y su propio precio.</p></details>
  </div>
 </div></section>
@@ -142,10 +163,10 @@
 <footer><div class="caja">
  <div class="pie"><div class="firma"><a class="logo" href="#inicio" aria-label="Certera, ir al inicio"><svg viewBox="0 0 460.93 100" aria-hidden="true"><path class="aro" d="M85.32 26.18A42.6 42.6 0 1 0 85.32 73.82L71.06 64.2A25.4 25.4 0 1 1 71.06 35.8Z"/><circle class="punto" cx="84" cy="50" r="11.2"/><path d="M156.07 83.38Q146.15 83.38 139.15 79.03Q132.15 74.67 128.46 66.9Q124.76 59.12 124.76 48.88Q124.76 38.64 128.46 30.86Q132.15 23.09 139.15 18.73Q146.15 14.38 156.07 14.38Q167.54 14.38 175.07 20.17Q182.6 25.96 185.54 35.75L175.79 38.39Q173.83 31.45 168.9 27.48Q163.97 23.52 156.07 23.52Q149.03 23.52 144.35 26.69Q139.66 29.87 137.3 35.58Q134.94 41.29 134.91 48.88Q134.88 56.47 137.24 62.17Q139.6 67.88 144.32 71.06Q149.03 74.24 156.07 74.24Q163.97 74.24 168.9 70.25Q173.83 66.27 175.79 59.37L185.54 62.01Q182.6 71.8 175.07 77.59Q167.54 83.38 156.07 83.38ZM216.96 83.38Q209.52 83.38 203.95 80.13Q198.38 76.88 195.26 71.07Q192.15 65.26 192.15 57.59Q192.15 49.45 195.21 43.47Q198.27 37.49 203.73 34.21Q209.2 30.94 216.47 30.94Q224.06 30.94 229.39 34.47Q234.73 37.99 237.38 44.48Q240.02 50.97 239.5 59.86H229.87V56.36Q229.78 47.73 226.58 43.6Q223.38 39.47 216.84 39.47Q209.63 39.47 206 44.01Q202.36 48.56 202.36 57.16Q202.36 65.33 206 69.82Q209.63 74.3 216.47 74.3Q220.98 74.3 224.27 72.26Q227.57 70.22 229.41 66.39L238.82 69.4Q235.94 76.05 230.05 79.72Q224.17 83.38 216.96 83.38ZM199.23 59.86V52.38H234.68V59.86ZM249.05 82V32.32H257.61V44.37L256.41 42.81Q257.32 40.42 258.79 38.42Q260.26 36.43 262.21 35.14Q264.08 33.75 266.42 32.99Q268.76 32.23 271.19 32.07Q273.63 31.91 275.85 32.32V41.34Q273.45 40.68 270.47 40.96Q267.5 41.24 265.03 42.87Q262.68 44.36 261.31 46.53Q259.94 48.71 259.34 51.36Q258.74 54 258.74 56.91V82ZM312.3 82Q307.63 82.92 303.12 82.77Q298.61 82.63 295.07 81.03Q291.53 79.42 289.7 75.96Q288.11 72.88 288 69.69Q287.89 66.51 287.89 62.47V18.52H297.52V61.97Q297.52 64.98 297.59 67.19Q297.66 69.4 298.53 70.9Q300.19 73.75 303.81 74.16Q307.43 74.56 312.3 73.84ZM278.35 40.05V32.32H312.3V40.05ZM344.06 83.38Q336.62 83.38 331.05 80.13Q325.47 76.88 322.36 71.07Q319.25 65.26 319.25 57.59Q319.25 49.45 322.31 43.47Q325.37 37.49 330.83 34.21Q336.3 30.94 343.57 30.94Q351.16 30.94 356.49 34.47Q361.83 37.99 364.47 44.48Q367.12 50.97 366.6 59.86H356.97V56.36Q356.88 47.73 353.68 43.6Q350.48 39.47 343.93 39.47Q336.73 39.47 333.09 44.01Q329.46 48.56 329.46 57.16Q329.46 65.33 333.09 69.82Q336.73 74.3 343.57 74.3Q348.07 74.3 351.37 72.26Q354.67 70.22 356.51 66.39L365.92 69.4Q363.04 76.05 357.15 79.72Q351.26 83.38 344.06 83.38ZM326.33 59.86V52.38H361.78V59.86ZM376.15 82V32.32H384.71V44.37L383.51 42.81Q384.41 40.42 385.89 38.42Q387.36 36.43 389.31 35.14Q391.18 33.75 393.52 32.99Q395.85 32.23 398.29 32.07Q400.73 31.91 402.95 32.32V41.34Q400.55 40.68 397.57 40.96Q394.6 41.24 392.13 42.87Q389.78 44.36 388.41 46.53Q387.04 48.71 386.44 51.36Q385.84 54 385.84 56.91V82ZM424.99 83.38Q419.5 83.38 415.76 81.34Q412.01 79.3 410.11 75.91Q408.21 72.52 408.21 68.48Q408.21 64.72 409.55 61.86Q410.9 59 413.5 56.99Q416.11 54.98 419.96 53.76Q423.24 52.79 427.43 52.05Q431.63 51.3 436.24 50.67Q440.86 50.05 445.41 49.37L441.95 51.33Q442.02 45.46 439.47 42.65Q436.92 39.83 430.72 39.83Q426.8 39.83 423.54 41.65Q420.28 43.47 418.98 47.65L410.02 44.89Q411.83 38.48 417.01 34.71Q422.18 30.94 430.78 30.94Q437.47 30.94 442.41 33.22Q447.34 35.51 449.64 40.42Q450.84 42.87 451.11 45.58Q451.39 48.3 451.39 51.39V82H442.9V70.65L444.55 72.09Q441.47 77.8 436.7 80.59Q431.93 83.38 424.99 83.38ZM426.7 75.53Q430.8 75.53 433.75 74.07Q436.7 72.62 438.49 70.35Q440.27 68.09 440.84 65.69Q441.61 63.48 441.72 60.7Q441.82 57.93 441.82 56.3L444.95 57.44Q440.43 58.13 436.69 58.67Q432.96 59.21 429.95 59.76Q426.95 60.3 424.59 61.02Q422.61 61.7 421.06 62.66Q419.51 63.63 418.62 65.03Q417.72 66.42 417.72 68.38Q417.72 70.32 418.68 71.94Q419.65 73.57 421.64 74.55Q423.62 75.53 426.7 75.53Z"/></svg></a><p>Decisiones con datos comprobados.</p></div>
   <div><h2>Productos</h2><ul data-pie="pro"></ul></div><div><h2>Soluciones</h2><ul data-pie="sol"></ul></div>
-  <div><h2>Empresa</h2><ul><li><a href="#nosotros">Nosotros</a></li><li><a href="#trabajo">Cómo trabajamos</a></li><li><a href="#industrias">Industrias</a></li><li><a href="#dudas">Seguridad y preguntas</a></li><li><a href="#video">La reunión de las 8:30</a></li></ul></div>
+  <div><h2>Empresa</h2><ul><li><a href="#nosotros">Nosotros</a></li><li><a href="#trabajo">Cómo trabajamos</a></li><li><a href="#precios">Precios</a></li><li><a href="#industrias">Industrias</a></li><li><a href="#dudas">Seguridad y preguntas</a></li><li><a href="#video">La reunión de las 8:30</a></li></ul></div>
   <div><h2>Contacto</h2><ul><li><a href="#contacto">Escribir un mensaje</a></li><li><a href="tel:+50499270413">+504 9927-0413</a></li><li><a href="mailto:joaquin.statmolina@gmail.com">Correo</a></li><li><a href="https://www.linkedin.com/in/joaqu%C3%ADn-molina-180170166" target="_blank" rel="noopener">LinkedIn</a></li></ul></div></div>
  <p class="nota">La empresa, las ventas y los archivos que aparecen en este sitio son ejemplos. Snowflake, SQL Server, PostgreSQL, MySQL, Excel, Odoo y WhatsApp son marcas de sus titulares; Certera no está afiliada a ellos. Letras Manrope e Inter, con licencia SIL OFL 1.1.</p>
 </div></footer>
-<script src="pagina.js?v=10"></script>
+<script src="pagina.js?v=11"></script>
 </body>
 </html>

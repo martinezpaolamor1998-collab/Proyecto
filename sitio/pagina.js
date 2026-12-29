@@ -92,10 +92,10 @@
   const OPC = { f1: [...SOL.map(s => s[1]), ...PRO.map(p => p[1])], f2: ['Excel', 'CRM', 'ERP', 'Tienda en línea', 'Base de datos', 'Formularios', 'No lo sé todavía'] };
   const y = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l.at(-1);
   const correo = () => { $('correo').href = 'mailto:joaquin.statmolina@gmail.com?subject=' + encodeURIComponent('Quiero conocer Certera') + '&body=' + encodeURIComponent($('txt').value); };
-  let caso = '';
+  let caso = '', plan = '';
   const escribir = () => {
     const a = [...elegido.f1], b = [...elegido.f2], duda = b.includes('No lo sé todavía'), sitios = b.filter(z => z !== 'No lo sé todavía');
-    $('txt').value = 'Hola, Joaquín. Vi el sitio de Certera y ' + (a.length ? 'me interesa ' + y(a.map(z => 'Certera ' + z)) : 'quiero saber por dónde empezar') + '.' + (sitios.length ? ' Hoy la información está en ' + y(sitios) + '.' : duda ? ' Todavía no sé bien dónde está toda la información.' : '') + (caso ? ' Mi pregunta es: ' + caso : '') + ' ¿Tienes media hora esta semana?';
+    $('txt').value = 'Hola, Joaquín. Vi el sitio de Certera' + (a.length ? ' y me interesa ' + y(a.map(z => 'Certera ' + z)) : plan ? '' : ' y quiero saber por dónde empezar') + '.' + (sitios.length ? ' Hoy la información está en ' + y(sitios) + '.' : duda ? ' Todavía no sé bien dónde está toda la información.' : '') + (plan ? ' ' + plan : '') + (caso ? ' Mi pregunta es: ' + caso : '') + ' ¿Tienes media hora esta semana?';
     correo();
   };
   const marcar = (g, n, si) => { si ? elegido[g].add(n) : elegido[g].delete(n); [...$(g).children].find(o => o.textContent === n).setAttribute('aria-pressed', si); };
@@ -111,6 +111,59 @@
     catch { $('txt').select(); $('copiado').textContent = 'Selecciona el texto y cópialo con Ctrl + C.'; }
   });
   escribir();
+
+  // Precios: [nombre, para quién, pago único, soporte al mes, hitos, cuota, puntos, botón]
+  const PLANES = [
+    ['Piloto', 'Quieres comprobarlo con una fuente', 2400, 0, [['Al empezar', 1200], ['Cuando compruebas que funciona', 1200]], 0, ['1 fuente completa', '1 informe con sus tablas vigiladas', 'Control de tu fuente', 'Seguridad de base'], 'Empezar con una fuente'],
+    ['Esencial', 'Quieres informes confiables cada día', 9600, 450, [['Al empezar', 3840], ['Cuando funciona en pruebas', 2880], ['Cuando el informe coincide con el origen', 2880]], 800, ['Hasta 5 fuentes completas', '20 tablas vigiladas', '3 tablas para informes', 'Control, panel y avisos', 'Seguridad de base', 'Formación de tu equipo'], 'Elegir Esencial'],
+    ['Protegido', 'Manejas datos personales o te auditan', 12900, 650, [['Al empezar', 5160], ['Cuando funciona en pruebas', 3870], ['Cuando el informe coincide con el origen', 3870]], 1075, ['Hasta 5 fuentes completas', '20 tablas vigiladas', '3 tablas para informes', 'Control, panel y avisos', 'Seguridad reforzada: datos personales ocultos según el puesto, red restringida y entrada con la cuenta de tu empresa', 'Expediente para tu auditor', 'Formación de tu equipo'], 'Elegir Protegido']
+  ];
+  const usd = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.') + ' USD';
+  let cuotas = false, conSoporte = false, base = 1;
+  $('planes').innerHTML = PLANES.map(([n, q, , , , , l, b], i) => `<article class="plan"${i ? '' : ' id="piloto"'}><h3>${n}</h3><p class="quien">${q}</p><div class="costo"></div><a class="boton${i ? '' : ' borde'}" href="#contacto" data-plan="${i}">${b}</a><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></article>`).join('');
+  const precio = i => {
+    const [, , una, mes, hitos, cuota] = PLANES[i], enCuotas = cuotas && cuota;
+    const grande = enCuotas ? usd(cuota + (conSoporte ? mes : 0)) : usd(una), bajo = enCuotas ? 'al mes, durante doce meses' : 'una sola vez';
+    const sop = !mes ? 'Se descuenta completo de tu plan' : conSoporte ? (enCuotas ? 'Soporte incluido' : `Más ${usd(mes)} al mes de soporte`) : 'Sin soporte mensual';
+    const pasos = enCuotas ? '' : `<dl>${hitos.map(([a, b]) => `<div><dt>${a}</dt><dd>${usd(b)}</dd></div>`).join('')}</dl>`;
+    return `<p class="monto"><b>${grande}</b><span>${bajo}</span></p><p class="sop">${sop}</p>${pasos}`;
+  };
+
+  // Extras: [nombre, para qué, pago único, al mes, paso; sin paso es sí o no]
+  const EXTRAS = [
+    ['Fuentes adicionales', 'Conectar otro sistema con todas las tablas que elijas', 480, 0, 1],
+    ['Tablas vigiladas adicionales', 'Llevar más datos a tus informes. A partir de 100, precio por volumen', 75, 0, 1],
+    ['Agente Reparador', 'Tu equipo recibe el arreglo probado, no una alarma', 5800, 180],
+    ['Agente Analista', 'Llegas a la reunión sabiendo qué preguntar', 4600, 180],
+    ['Agente Guardián de costos', 'Encuentra gasto de Snowflake que no aporta', 3600, 180],
+    ['Diagnóstico para traer tu base de datos', 'Ves el precio cerrado antes de decidir, y se descuenta de la migración', 1500, 0]
+  ], cant = EXTRAS.map(() => 0);
+  $('extras').innerHTML = EXTRAS.map(([n, d, u, m, p], i) => `<li><div><b>${n}</b><span>${d}</span><small>${usd(u)}${p ? ' cada una' : ''}${m ? ` y ${usd(m)} al mes` : ''}</small></div>${p ? `<div class="pasos"><button type="button" data-x="${i}" data-d="-1" aria-label="Quitar: ${n}">−</button><output aria-label="${n}">0</output><button type="button" data-x="${i}" data-d="1" aria-label="Agregar: ${n}">+</button></div>` : `<label class="llave"><input type="checkbox" data-x="${i}" aria-label="${n}"><i aria-hidden="true"></i></label>`}</li>`).join('');
+  const cobrar = () => {
+    document.querySelectorAll('.costo').forEach((o, i) => { o.innerHTML = precio(i); });
+    [...$('pago').children].forEach((o, i) => o.setAttribute('aria-pressed', !!i === cuotas));
+    [...$('base').children].forEach((o, i) => o.setAttribute('aria-pressed', i + 1 === base));
+    const [n, , una, mes] = PLANES[base], volumen = cant[1] >= 100;
+    const cuota = PLANES[base][5], filas = [cuotas ? [`Plan ${n}, en doce cuotas`, `${usd(cuota)} al mes`] : [`Plan ${n}`, una]], sinPrecio = volumen;
+    EXTRAS.forEach(([x, , u, , p], i) => { if (cant[i]) filas.push([p ? `${x}: ${cant[i]}` : x, i === 1 && volumen ? 'Por volumen' : u * cant[i]]); });
+    const T = filas.reduce((a, f) => a + (+f[1] || 0), 0), M = (cuotas ? cuota : 0) + (conSoporte ? mes : 0) + EXTRAS.reduce((a, e, i) => a + e[3] * cant[i], 0);
+    $('c-plan').textContent = 'Tu plan ' + n;
+    $('c-lineas').innerHTML = filas.map(([a, b]) => `<li><span>${a}</span><b>${typeof b === 'number' ? usd(b) : b}</b></li>`).join('') + (conSoporte ? `<li><span>Soporte mensual</span><b>${usd(mes)} al mes</b></li>` : '');
+    $('c-una').textContent = usd(T) + (sinPrecio ? ' + tablas' : ''); $('c-mes').textContent = usd(M);
+    $('c-nota').textContent = cuotas ? 'El total al mes incluye la cuota del plan, que se paga durante doce meses.' : 'Si ya hiciste el piloto, se restan 2.400 USD.';
+    document.querySelectorAll('#extras output').forEach((o, i) => { o.textContent = cant[i]; o.previousElementSibling.disabled = !cant[i]; });
+    return [n, filas, T, M, sinPrecio];
+  };
+  $('pago').addEventListener('click', e => { const o = e.target.closest('button'); if (o) { cuotas = o === $('pago').children[1]; cobrar(); } });
+  $('base').addEventListener('click', e => { const o = e.target.closest('button'); if (o) { base = [...$('base').children].indexOf(o) + 1; cobrar(); } });
+  $('soporte').addEventListener('change', e => { conSoporte = e.target.checked; cobrar(); });
+  $('extras').addEventListener('click', e => { const o = e.target.closest('button'); if (o) { const i = +o.dataset.x; cant[i] = Math.max(0, cant[i] + +o.dataset.d); cobrar(); } });
+  $('extras').addEventListener('change', e => { if (e.target.dataset.x) { cant[+e.target.dataset.x] = e.target.checked ? 1 : 0; cobrar(); } });
+  const forma = () => (cuotas ? 'en doce cuotas' : 'con pago por resultados') + (conSoporte ? ', con soporte mensual' : '');
+  $('planes').addEventListener('click', e => { const o = e.target.closest('[data-plan]'); if (!o) return; const i = +o.dataset.plan; if (i) { base = i; cobrar(); } plan = i ? `Quiero el plan ${PLANES[i][0]}, ${forma()}.` : 'Quiero empezar con el piloto de una fuente.'; escribir(); });
+  $('pedir').addEventListener('click', () => { const [n, f, T, M, v] = cobrar(), x = f.slice(1).map(a => a[0]); plan = `Quiero el plan ${n}, ${forma()}${x.length ? `. Extras: ${x.join('; ')}` : ''}. Total: ${[T ? usd(T) + ' una sola vez' : '', v ? 'las tablas por volumen' : '', M ? usd(M) + ' al mes' : ''].filter(Boolean).join(', más ')}.`; escribir(); });
+  $('propuesta').addEventListener('click', () => { plan = 'Quiero una propuesta con precio para un producto.'; escribir(); });
+  cobrar();
 
   // Portada: tres cifras distintas que terminan en una sola
   const datos = [...document.querySelectorAll('.dato:not(.total) b')], antesDe = datos.map(o => o.textContent), UNA = '1.236.480';
