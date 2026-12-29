@@ -3,12 +3,15 @@
   const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const FUENTES = [['CRM','M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-4 3-7 8-7s8 3 8 7'],['Tienda en línea','M2 3h3l3 12h10l3-9H6M9 20h.01M17 20h.01'],['ERP','M4 21V4h9v17M13 9h7v12M2 21h20M7 8h3M7 12h3M7 16h3M16 13h1M16 17h1'],['Call center','M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4c0 1-1 2-2 2C11 21 3 13 3 5c0-1 1-2 2-2'],['Bases de datos','M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0'],['Excel','M5 2h9l5 5v15H5zM14 2v5h5M8 12h8M8 17h8M12 12v5'],['Formularios','M5 4h14v18H5zM9 2h6v4H9zM9 11h6M9 16h6'],['Mapas','M12 22s7-7 7-13a7 7 0 0 0-14 0c0 6 7 13 7 13M12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4']];
 
-  // Menú del celular
-  const abre = $('abre'), menu = $('menu');
-  const ver = si => { menu.classList.toggle('ver', si); abre.setAttribute('aria-expanded', si); };
+  // Menús: se abren con un clic; en el celular, dentro del panel
+  const abre = $('abre'), menu = $('menu'), grupos = [...menu.querySelectorAll('.grupo > button')];
+  const grupo = b => grupos.forEach(o => o.setAttribute('aria-expanded', o === b && o.getAttribute('aria-expanded') !== 'true'));
+  const ver = si => { menu.classList.toggle('ver', si); abre.setAttribute('aria-expanded', si); if (!si) grupo(null); };
+  grupos.forEach(b => b.addEventListener('click', () => grupo(b)));
   abre.addEventListener('click', () => ver(abre.getAttribute('aria-expanded') !== 'true'));
   menu.addEventListener('click', e => { if (e.target.closest('a')) ver(false); });
-  addEventListener('keydown', e => { if (e.key === 'Escape') ver(false); });
+  document.addEventListener('click', e => { if (!e.target.closest('#barra')) ver(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { const o = grupos.find(b => b.getAttribute('aria-expanded') === 'true'); ver(false); if (o) (o.offsetParent ? o : abre).focus(); } });
 
   // Soluciones: [id, nombre, promesa, texto, puntos]
   const SOL = [
@@ -19,7 +22,26 @@
     ["evidencia", "Evidencia", "La respuesta para el auditor ya está escrita.", "Qué entró, qué se detuvo, qué cambió, cuándo y quién dijo que sí. Queda registrado mientras tu equipo trabaja.", ["Cada cambio lleva autor y aprobación", "Cada informe muestra de qué tablas sale", "Los datos de una persona se borran con una orden"]],
     ["agentes", "Agentes", "Inteligencia artificial que espera tu sí.", "El Reparador propone cómo corregir una carga. El Analista te cuenta qué cambió. El Guardián de costos encuentra gasto que no aporta.", ["Una persona aprueba cada propuesta", "Tú eliges el modelo y el tope de gasto", "Son planes extra: sumas los que quieras, cada uno con su costo"]]
   ];
-  $('lista').innerHTML = SOL.map(([id, n, p, t, l]) => `<article id="${id}"><h3><small>Certera</small>${n}</h3><p class="promesa">${p}</p><p>${t}</p><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></article>`).join('');
+  const fila = (a, b, c) => `<li><span>${a}</span><b>${b}</b>${c ? `<i>${c}</i>` : ''}</li>`;
+  const MUESTRA = {
+    conecta: `<div class="fichas"><p><small>Ficha 1</small><b>Origen</b><span>tienda_en_linea</span></p><p><small>Ficha 2</small><b>Tabla</b><span>pedidos</span></p><p><small>Ficha 3</small><b>Reglas</b><span>importe mayor que 0</span></p></div><p class="dice">La fuente nueva carga cada día junto a las demás.</p>`,
+    control: `<div class="lienzo" id="prueba"><canvas id="flujo" role="img" aria-label="Datos de ocho fuentes que pasan por un control y llegan a la cuenta de Snowflake y a los informes"></canvas><p class="estado" id="estado" role="status">Todo en orden: los datos pasan el control y llegan a tus informes.</p><button class="boton" id="malo" type="button">Enviar un dato malo</button></div>`,
+    grupo: `<ul class="tabla">${fila('Honduras', '512.300')}${fila('Guatemala', '431.180')}${fila('El Salvador', '293.000')}</ul><p class="suma"><span>Todo el grupo</span><b>1.236.480</b></p>`,
+    migra: `<ul class="tabla tres-c"><li class="cab"><span>Tabla</span><b>Hoy</b><b>Snowflake</b></li><li><span>Clientes</span><b>18.204</b><b>18.204</b></li><li><span>Pedidos</span><b>402.917</b><b>402.917</b></li><li><span>Facturas</span><b>397.550</b><b>397.550</b></li></ul><p class="dice">Los totales coinciden. El cambio espera tu aprobación.</p>`,
+    evidencia: `<ol class="hitos"><li><b>06:02</b><span>Entró ventas.xlsx completo</span></li><li class="mal"><b>06:04</b><span>Se detuvo pedidos.csv: importe negativo en la línea 6</span></li><li><b>07:15</b><span>Bodega corrigió la línea 6</span></li><li><b>07:18</b><span>Contabilidad aprobó la carga</span></li></ol>`,
+    agentes: `<div class="agente" id="agente"><p class="globo">Encontré un importe negativo en la línea 6 de pedidos.csv. Propongo cambiar −249,98 por 249,98.<small>El Reparador</small></p><div class="acciones"><button class="boton" type="button">Aprobar</button><button class="boton linea" type="button">Rechazar</button></div><p class="dice" role="status">Nada cambia hasta que respondas.</p></div>`
+  };
+  $('pestanas').innerHTML = SOL.map(([id, n, p]) => `<button type="button" role="tab" id="t-${id}" aria-controls="${id}"><b>${n}</b><span>${p}</span></button>`).join('');
+  $('paneles').innerHTML = SOL.map(([id, n, p, t, l]) => `<article id="${id}" role="tabpanel" aria-labelledby="t-${id}" tabindex="0"><div class="dicho"><h3>Certera ${n}</h3><p>${t}</p><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul><a class="ir" href="#contacto" data-prod="${n}">Preguntar por ${n}</a></div><div class="muestra">${MUESTRA[id]}</div></article>`).join('');
+  const tabs = [...$('pestanas').children];
+  const capa = i => tabs.forEach((o, k) => { o.setAttribute('aria-selected', k === i); o.tabIndex = k === i ? 0 : -1; $(SOL[k][0]).hidden = k !== i; });
+  const alFrente = i => { const o = tabs[i], c = $('pestanas'); c.scrollTo({ left: o.offsetLeft - 20, behavior: quieto ? 'auto' : 'smooth' }); };
+  tabs.forEach((o, i) => o.addEventListener('click', () => { capa(i); alFrente(i); }));
+  $('pestanas').addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const i = (tabs.indexOf(document.activeElement) + d + tabs.length) % tabs.length; capa(i); alFrente(i); tabs[i].focus({ preventScroll: true }); });
+  const inicial = Math.max(0, SOL.findIndex(s => '#' + s[0] === location.hash));
+  capa(inicial);
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'), i = a ? SOL.findIndex(s => '#' + s[0] === a.getAttribute('href')) : -1; if (i < 0) return; e.preventDefault(); capa(i); alFrente(i); history.replaceState(null, '', '#' + SOL[i][0]); document.querySelector('.capas').scrollIntoView(); tabs[i].focus({ preventScroll: true }); });
+  { const a = $('agente'), r = a.querySelector('[role=status]'); a.querySelectorAll('button').forEach((o, i) => o.addEventListener('click', () => { r.textContent = i ? 'Rechazado. El archivo sigue detenido y nadie tocó tus datos.' : 'Aprobado. La línea 6 entró una sola vez y quedó registrado quién dijo que sí.'; })); }
 
   // Productos: [forma, nombre, pregunta, texto, puntos]
   const PRO = [
@@ -31,7 +53,12 @@
     ["ancho", "Voz", "¿Por qué llaman tus clientes?", "Escucha todas las conversaciones de tu call center y te muestra lo que se repite, lo que molesta y la venta que se escapó. Siempre con los avisos y permisos que pide la ley.", []]
   ];
   const ISO = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M85.32 26.18A42.6 42.6 0 1 0 85.32 73.82L71.06 64.2A25.4 25.4 0 1 1 71.06 35.8Z"/><circle class="punto" cx="84" cy="50" r="11.2"/></svg>';
-  $('estante').innerHTML = PRO.map(([f, n, q, t, l]) => `<article class="pro ${f === 'alto' ? '' : 'ancho'}"><div class="texto"><p class="marca">${ISO}Certera ${n}</p><h3>${q}</h3><p>${t}</p>${l.length ? `<ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}<a class="ir" href="#contacto" data-prod="${n}" aria-label="Quiero verlo: Certera ${n}">Quiero verlo</a></div><div class="app" data-app="${n}"><div class="vista" aria-live="polite"></div><div class="botones" role="group" aria-label="Ejemplos de Certera ${n}"></div></div></article>`).join('');
+  $('estante').innerHTML = PRO.map(([, n, q, t, l]) => `<article class="pro" id="p-${n.toLowerCase()}"><div class="texto"><p class="marca">${ISO}Certera ${n}</p><h3>${q}</h3><p>${t}</p>${l.length ? `<ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}<a class="ir" href="#contacto" data-prod="${n}" aria-label="Quiero verlo: Certera ${n}">Quiero verlo</a></div><div class="app" data-app="${n}"><div class="vista" aria-live="polite"></div><div class="botones" role="group" aria-label="Ejemplos de Certera ${n}"></div></div></article>`).join('');
+
+  // Menús y pie: salen de las mismas listas
+  const LISTAS = { pro: PRO.map(p => ['p-' + p[1].toLowerCase(), p[1], p[2]]), sol: SOL.map(s => [s[0], s[1], s[2]]) };
+  document.querySelectorAll('[data-lista]').forEach(u => { u.innerHTML = LISTAS[u.dataset.lista].map(([id, n, d]) => `<li><a href="#${id}"><b>${n}</b><span>${d}</span></a></li>`).join(''); });
+  document.querySelectorAll('[data-pie]').forEach(u => { u.innerHTML = LISTAS[u.dataset.pie].map(([id, n]) => `<li><a href="#${id}">${n}</a></li>`).join(''); });
 
   // Demostraciones: cada botón muestra un ejemplo distinto
   const linea = (g, s, d) => `<p class="g">${g}</p><p>${s}</p>${d ? `<small>${d}</small>` : ''}`;
@@ -58,19 +85,17 @@
 
   // Industrias
   const RUBROS = [['Comercio', '¿Qué producto se va a acabar esta semana?'], ['Distribución', '¿Qué cliente está pidiendo menos que antes?'], ['Restaurantes', '¿Qué plato vende mucho y deja poco?'], ['Construcción', '¿Qué obra está costando más de lo previsto?'], ['Salud', '¿Cuánto espera un paciente para su cita?'], ['Finanzas', '¿Coincide el cierre con lo que dice el banco?'], ['Call center', '¿Por qué llaman dos veces por lo mismo?']];
-  $('rubros').innerHTML = RUBROS.map(([n]) => `<button type="button">${n}</button>`).join('');
-  const rubro = i => { $('cuestion').textContent = RUBROS[i][1]; [...$('rubros').children].forEach((o, k) => o.setAttribute('aria-pressed', k === i)); };
-  [...$('rubros').children].forEach((o, i) => o.addEventListener('click', () => rubro(i)));
-  rubro(0);
+  $('casos').innerHTML = RUBROS.map(([n, q], i) => `<li><button type="button" data-caso="${i}"><small>${n}</small><b>${q}</b><span>Usar esta pregunta</span></button></li>`).join('') + '<li class="otro"><button type="button" data-caso="-1"><small>Otra industria</small><b>¿Tu pregunta es otra? Cuéntanosla</b><span>Escribir la mía</span></button></li>';
 
   // Contacto: el mensaje se escribe con lo que el visitante elige
   const elegido = { f1: new Set(), f2: new Set() };
   const OPC = { f1: [...SOL.map(s => s[1]), ...PRO.map(p => p[1])], f2: ['Excel', 'CRM', 'ERP', 'Tienda en línea', 'Base de datos', 'Formularios', 'No lo sé todavía'] };
   const y = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l.at(-1);
   const correo = () => { $('correo').href = 'mailto:joaquin.statmolina@gmail.com?subject=' + encodeURIComponent('Quiero conocer Certera') + '&body=' + encodeURIComponent($('txt').value); };
+  let caso = '';
   const escribir = () => {
     const a = [...elegido.f1], b = [...elegido.f2], duda = b.includes('No lo sé todavía'), sitios = b.filter(z => z !== 'No lo sé todavía');
-    $('txt').value = 'Hola, Joaquín. Vi el sitio de Certera y ' + (a.length ? 'me interesa ' + y(a.map(z => 'Certera ' + z)) : 'quiero saber por dónde empezar') + '.' + (sitios.length ? ' Hoy la información está en ' + y(sitios) + '.' : duda ? ' Todavía no sé bien dónde está toda la información.' : '') + ' ¿Tienes media hora esta semana?';
+    $('txt').value = 'Hola, Joaquín. Vi el sitio de Certera y ' + (a.length ? 'me interesa ' + y(a.map(z => 'Certera ' + z)) : 'quiero saber por dónde empezar') + '.' + (sitios.length ? ' Hoy la información está en ' + y(sitios) + '.' : duda ? ' Todavía no sé bien dónde está toda la información.' : '') + (caso ? ' Mi pregunta es: ' + caso : '') + ' ¿Tienes media hora esta semana?';
     correo();
   };
   const marcar = (g, n, si) => { si ? elegido[g].add(n) : elegido[g].delete(n); [...$(g).children].find(o => o.textContent === n).setAttribute('aria-pressed', si); };
@@ -79,6 +104,7 @@
     $(g).addEventListener('click', e => { const o = e.target.closest('button'); if (o) { marcar(g, o.textContent, !elegido[g].has(o.textContent)); escribir(); } });
   }
   document.querySelectorAll('[data-prod]').forEach(o => o.addEventListener('click', () => { marcar('f1', o.dataset.prod, true); escribir(); }));
+  $('casos').addEventListener('click', e => { const o = e.target.closest('button'); if (!o) return; const r = RUBROS[o.dataset.caso]; caso = r ? r[1] : ''; escribir(); $('contacto').scrollIntoView(); $('txt').focus({ preventScroll: true }); });
   $('txt').addEventListener('input', correo);
   $('copiar').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText($('txt').value); $('copiado').textContent = 'Mensaje copiado.'; }
@@ -86,11 +112,13 @@
   });
   escribir();
 
-  // Portada: tres cifras y, al final, una sola
-  const CIFRAS = [['1.248.300', 'según ventas'], ['1.193.750', 'según contabilidad'], ['1.305.120', 'según la tienda en línea'], ['1.236.480', 'según todos: una sola respuesta', true]];
-  let turno = 0;
-  const cifra = () => { const [n, q, una] = CIFRAS[turno]; $('cifra').textContent = n; $('cifra').classList.toggle('una', !!una); $('quien').textContent = q; turno = (turno + 1) % CIFRAS.length; setTimeout(cifra, una ? 4200 : 1700); };
-  if (!quieto) cifra();
+  // Portada: tres cifras distintas que terminan en una sola
+  const datos = [...document.querySelectorAll('.dato:not(.total) b')], antesDe = datos.map(o => o.textContent), UNA = '1.236.480';
+  const portada = si => { $('escena').classList.toggle('una', si); datos.forEach((o, i) => { o.textContent = si ? UNA : antesDe[i]; }); $('total').textContent = si ? UNA : '?'; $('veredicto').textContent = si ? 'Con Certera' : '¿Cuál es la correcta?'; };
+  if (quieto) portada(true); else { let si = false; const paso = () => { portada(si); setTimeout(paso, si ? 5200 : 3000); si = !si; }; paso(); }
+
+  // Cinta: se duplica para que el paso no tenga cortes
+  if (!quieto) { const u = $('riel'), d = u.cloneNode(true); d.removeAttribute('id'); d.setAttribute('aria-hidden', 'true'); u.after(d); u.parentNode.classList.add('anda'); }
 
   // El robot saluda cuando termina de cargar la animación
   if (!quieto) addEventListener('load', () => { const i = new Image(); i.onload = () => { $('robot').src = i.src; }; i.src = 'robot.webp'; });
