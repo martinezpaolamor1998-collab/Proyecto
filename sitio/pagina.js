@@ -97,7 +97,7 @@
 
   // Video: Full HD en pantallas grandes; si falla, la versión ligera
   const v = $('v'), b = $('b'), m = $('m');
-  const LIGERO = '../video-ligero-3-16.mp4', HD = '../video-3-16.mp4';
+  const LIGERO = '../video-ligero-3-16-b.mp4', HD = '../video-3-16-b.mp4';
   let hd = innerWidth * Math.min(devicePixelRatio, 2) >= 1300;
   if (hd) v.src = HD;
   const decir = t => { m.textContent = t; m.hidden = !t; };
