@@ -165,6 +165,39 @@
   $('propuesta').addEventListener('click', () => { plan = 'Quiero una propuesta con precio para un producto.'; escribir(); });
   cobrar();
 
+  // Pruébalo: el visitante rompe el archivo de hoy y el control decide
+  {
+    const FILAS = [['208-0114', '2026-12-08', 'Tienda 1', '6', '486.34'], ['208-0057', '2026-12-08', 'Tienda 11', '4', '195.42'], ['208-0132', '2026-12-08', 'Tienda 3', '7', '304.39'], ['209-0001', '2026-12-09', 'Tienda 8', '5', '258.09'], ['208-0031', '2026-12-08', 'Tienda 9', '1', '19.07'], ['208-0088', '2026-12-08', 'Tienda 2', '5', '335.72'], ['209-0002', '2026-12-09', 'Tienda 3', '6', '369.38']];
+    // [botón, columna, valor, aviso, lo que cambia en el día 9 si nadie lo detiene]
+    const FALLOS = [['Importe negativo', 4, '-258.09', 'importe: −258.09 es negativo', -516], ['Fecha imposible', 1, '2026-12-39', 'fecha: el 39 de diciembre no existe', -258], ['Letras por números', 4, '25B.09', 'importe: «25B.09» no es un número', -258], ['Pedido repetido', 0, '209-0001', 'pedido: 209-0001 ya está en la línea 5', 258]];
+    const ANTES = [27317, 25236, 21550, 24999, 34197, 28481, 25355, 35601, 0], BIEN = [27317, 25236, 21550, 24999, 34197, 28481, 25355, 33354, 31211];
+    let malo = -1, paso = 'espera', con = true;
+    $('romper').innerHTML = FALLOS.map(([n]) => `<button type="button" aria-pressed="false">${n}</button>`).join('');
+    $('barras').innerHTML = ANTES.map((_, i) => `<div><i></i><span>${i + 1}</span></div>`).join('');
+    const pintarMando = () => {
+      const f = FALLOS[malo], filas = FILAS.map(x => [...x]);
+      if (f) { if (f[1]) filas[3][f[1]] = f[2]; else filas.push([...FILAS[3]]); }
+      const donde = f ? (f[1] ? 3 : 7) : -1, fuera = paso === 'fuera', colado = paso === 'colado', dentro = paso === 'dentro';
+      $('a-filas').innerHTML = filas.map((x, i) => `<tr class="${i === donde ? 'rota' : ''}"><th scope="row">${i === 7 ? 160 : i + 2}</th>${x.map((v, k) => `<td${i === donde && k === f[1] ? ' class="celda"' : ''}>${v}</td>`).join('')}</tr>${i === donde && fuera ? `<tr class="rota aviso"><th></th><td colspan="5">${f[3]}</td></tr>` : ''}`).join('');
+      $('a-nom').textContent = `ventas_2026-12-09.csv · ${f && !f[1] ? 159 : 158} filas`;
+      [...$('romper').children].forEach((o, i) => o.setAttribute('aria-pressed', i === malo));
+      const dias = dentro || colado ? [...BIEN] : [...ANTES]; if (colado) dias[8] += f[4];
+      const total = dias.reduce((a, b) => a + b, 0), max = 36500;
+      $('i-total').textContent = usd(total);
+      [...$('barras').children].forEach((o, i) => { o.className = i === 8 ? (dentro ? 'hoy' : colado ? 'mal' : 'falta') : ''; o.firstChild.style.height = (dias[i] || 29000) / max * 100 + '%'; });
+      $('mando').dataset.paso = paso; $('mando').classList.toggle('apagado', !con);
+      $('juicio').lastChild.textContent = dentro ? 'Sí. Todo está al día' : colado ? 'Parece normal, y está mal' : fuera ? 'Sí, hasta ayer. El archivo de hoy espera corrección' : 'Hasta ayer, sí. Falta el archivo de hoy';
+      $('dicta').innerHTML = dentro ? '<b>Dentro, una sola vez.</b> 158 filas revisadas. Tu informe ya incluye el día de hoy.' : colado ? `<b>Entró, y nadie se enteró.</b> Tu informe tiene una diferencia de ${Math.abs(f[4])} USD. Enciende el control y prueba otra vez.` : fuera ? '<b>No entra.</b> Tu equipo ya tiene el aviso, con la línea exacta. El informe sigue bien.' : paso === 'pasa' ? 'Revisando cada línea…' : f ? 'Listo para cargar. ¿Pasará el control?' : 'Elige un error, o carga el archivo como está.';
+      $('cargar').textContent = fuera ? 'Corregir y cargar' : dentro || colado ? 'Empezar de nuevo' : 'Cargar el archivo'; $('cargar').disabled = paso === 'pasa';
+      $('g-txt').textContent = con ? 'Control encendido' : 'Control apagado';
+    };
+    const cargar = () => { paso = 'pasa'; pintarMando(); setTimeout(() => { paso = malo < 0 ? 'dentro' : con ? 'fuera' : 'colado'; pintarMando(); }, quieto ? 0 : 1100); };
+    $('romper').addEventListener('click', e => { const o = e.target.closest('button'); if (!o || paso === 'pasa') return; const i = [...$('romper').children].indexOf(o); malo = malo === i && paso === 'espera' ? -1 : i; paso = 'espera'; pintarMando(); });
+    $('cargar').addEventListener('click', () => { if (paso === 'dentro' || paso === 'colado') { malo = -1; paso = 'espera'; pintarMando(); } else { if (paso === 'fuera') malo = -1; cargar(); } });
+    $('guardia').addEventListener('change', e => { con = e.target.checked; if (paso !== 'pasa' && paso !== 'dentro') paso = 'espera'; pintarMando(); });
+    pintarMando();
+  }
+
   // Portada: tres cifras distintas que terminan en una sola
   const datos = [...document.querySelectorAll('.dato:not(.total) b')], antesDe = datos.map(o => o.textContent), UNA = '1.236.480';
   const portada = si => { $('escena').classList.toggle('una', si); datos.forEach((o, i) => { o.textContent = si ? UNA : antesDe[i]; }); $('total').textContent = si ? UNA : '?'; $('veredicto').textContent = si ? 'Con Certera' : '¿Cuál es la correcta?'; };
@@ -196,13 +229,13 @@
   // Control: datos que pasan por el escudo
   const c = $('flujo'), x = c.getContext('2d'), estado = $('estado'), boton = $('malo');
   let W = 0, H = 0, visible = false, fase = 'bien', desde = 0, rojo = 0, reloj = 0, antes = 0, pedido = 0;
-  const AZUL = '77,156,255', ROJO = '255,110,106';
+  const AZUL = '61,220,145', ROJO = '255,110,106';
   const medir = () => { const d = Math.min(devicePixelRatio, 2); W = c.clientWidth; H = c.clientHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); pintar(); };
   const P = () => { const ancho = W > 460; return { ancho, x0: ancho ? 142 : 22, gx: W * (ancho ? .54 : .44), sx: W * (ancho ? .8 : .73), ix: W - 18, r: ancho ? 46 : 34, cy: H / 2 }; };
   const y0 = i => H * (.1 + .8 * i / 7);
   const curva = (i, k, p) => { const u = 1 - k, a = p.x0, d = p.gx, m1 = a + (d - a) * .55, ye = p.cy + (i - 3.5) * H * .035; return [u*u*u*a + 3*u*u*k*m1 + 3*u*k*k*(m1) + k*k*k*d, u*u*u*y0(i) + 3*u*u*k*y0(i) + 3*u*k*k*ye + k*k*k*ye]; };
   const punto = (X, Y, r, col, a = 1) => { x.fillStyle = `rgba(${col},${.22 * a})`; x.beginPath(); x.arc(X, Y, r * 2.8, 0, 7); x.fill(); x.fillStyle = `rgba(${col},${a})`; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); };
-  const texto = (t, X, Y, al, tam = 15, col = '#d5e1f8', peso = 500) => { x.font = `${peso} ${tam}px Inter, system-ui, sans-serif`; x.textAlign = al; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(t, X, Y); };
+  const texto = (t, X, Y, al, tam = 15, col = '#c9d2cd', peso = 500) => { x.font = `${peso} ${tam}px Inter, system-ui, sans-serif`; x.textAlign = al; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(t, X, Y); };
   const MALO = 5;
   function pintar() {
     if (!W) return;
@@ -214,16 +247,16 @@
       x.lineTo(p.sx - p.r, p.cy + (i - 3.5) * H * .022); x.stroke();
       punto(p.x0, y0(i), 5, AZUL);
       if (p.ancho) texto(FUENTES[i][0], p.x0 - 18, y0(i), 'right');
-      for (let n = 0; n < 5; n++) { const k = (t * .16 + n / 5 + i * .137) % 1; const [X, Y] = curva(i, k, p); punto(X, Y, 2.6, '150,200,255', Math.min(1, k * 8)); }
-      for (let n = 0; n < 3; n++) { const k = (t * .3 + n / 3 + i * .09) % 1; punto(p.gx + (p.sx - p.r - p.gx) * k, p.cy + (i - 3.5) * H * (.035 - .013 * k), 2.6, '150,200,255'); }
+      for (let n = 0; n < 5; n++) { const k = (t * .16 + n / 5 + i * .137) % 1; const [X, Y] = curva(i, k, p); punto(X, Y, 2.6, '160,240,200', Math.min(1, k * 8)); }
+      for (let n = 0; n < 3; n++) { const k = (t * .3 + n / 3 + i * .09) % 1; punto(p.gx + (p.sx - p.r - p.gx) * k, p.cy + (i - 3.5) * H * (.035 - .013 * k), 2.6, '160,240,200'); }
     }
     for (let i = 0; i < 3; i++) {
       const Y = p.cy + (i - 1) * H * .26; x.strokeStyle = `rgba(${AZUL},.38)`; x.beginPath(); x.moveTo(p.sx + p.r, p.cy); x.bezierCurveTo((p.sx + p.ix) / 2, p.cy, (p.sx + p.ix) / 2, Y, p.ix, Y); x.stroke();
-      const k = (t * .35 + i / 3) % 1, u = 1 - k, X1 = p.sx + p.r, mx = (p.sx + p.ix) / 2; punto(u*u*u*X1 + 3*u*k*mx + k*k*k*p.ix, (u*u*u + 3*u*u*k) * p.cy + (3*u*k*k + k*k*k) * Y, 2.6, '150,200,255');
+      const k = (t * .35 + i / 3) % 1, u = 1 - k, X1 = p.sx + p.r, mx = (p.sx + p.ix) / 2; punto(u*u*u*X1 + 3*u*k*mx + k*k*k*p.ix, (u*u*u + 3*u*u*k) * p.cy + (3*u*k*k + k*k*k) * Y, 2.6, '160,240,200');
       punto(p.ix, Y, 6, AZUL); 
     }
     // cuenta
-    x.fillStyle = '#0c2352'; x.strokeStyle = `rgb(${AZUL})`; x.lineWidth = 2; x.beginPath(); x.arc(p.sx, p.cy, p.r, 0, 7); x.fill(); x.stroke();
+    x.fillStyle = '#10291d'; x.strokeStyle = `rgb(${AZUL})`; x.lineWidth = 2; x.beginPath(); x.arc(p.sx, p.cy, p.r, 0, 7); x.fill(); x.stroke();
     if (p.ancho) { texto('Tu cuenta', p.sx, p.cy, 'center', 15, '#fff', 600); } else texto('Tu cuenta', p.sx, p.cy, 'center', 13, '#fff', 600);
     // escudo
     const mezcla = [0, 1, 2].map(i => Math.round(+AZUL.split(',')[i] * (1 - rojo) + +ROJO.split(',')[i] * rojo)).join(','), gh = H * .27;
@@ -236,7 +269,7 @@
       const [X, Y] = curva(MALO, Math.min(.86, s / 1.7 * .86), p); punto(X, Y, 8, ROJO);
       if (fase === 'fuera') { const k = quieto ? .5 : ((t - 0) * .9) % 1; x.strokeStyle = `rgba(${ROJO},${1 - k})`; x.lineWidth = 2; x.beginPath(); x.arc(X, Y, 10 + 34 * k, 0, 7); x.stroke(); }
     }
-    if (fase === 'pasa') { const k = Math.min(1, s / 1.6); if (k < .3) { const [X, Y] = curva(MALO, .86 + .14 * k / .3, p); punto(X, Y, 8, '190,225,255'); } else { const q = (k - .3) / .7; punto(p.gx + (p.sx - p.gx) * q, p.cy + 1.5 * H * .035 * (1 - q), 8, '190,225,255'); } }
+    if (fase === 'pasa') { const k = Math.min(1, s / 1.6); if (k < .3) { const [X, Y] = curva(MALO, .86 + .14 * k / .3, p); punto(X, Y, 8, '205,255,228'); } else { const q = (k - .3) / .7; punto(p.gx + (p.sx - p.gx) * q, p.cy + 1.5 * H * .035 * (1 - q), 8, '205,255,228'); } }
   }
   const cambiar = (f, txt, mal, btn) => { fase = f; desde = reloj; estado.textContent = txt; estado.classList.toggle('mal', mal); boton.disabled = !btn; if (btn) boton.textContent = btn; };
   const avanzar = dt => {
