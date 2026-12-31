@@ -229,13 +229,13 @@
   // Control: datos que pasan por el escudo
   const c = $('flujo'), x = c.getContext('2d'), estado = $('estado'), boton = $('malo');
   let W = 0, H = 0, visible = false, fase = 'bien', desde = 0, rojo = 0, reloj = 0, antes = 0, pedido = 0;
-  const AZUL = '61,220,145', ROJO = '255,110,106';
+  const AZUL = '77,156,255', ROJO = '255,110,106';
   const medir = () => { const d = Math.min(devicePixelRatio, 2); W = c.clientWidth; H = c.clientHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); pintar(); };
   const P = () => { const ancho = W > 460; return { ancho, x0: ancho ? 142 : 22, gx: W * (ancho ? .54 : .44), sx: W * (ancho ? .8 : .73), ix: W - 18, r: ancho ? 46 : 34, cy: H / 2 }; };
   const y0 = i => H * (.1 + .8 * i / 7);
   const curva = (i, k, p) => { const u = 1 - k, a = p.x0, d = p.gx, m1 = a + (d - a) * .55, ye = p.cy + (i - 3.5) * H * .035; return [u*u*u*a + 3*u*u*k*m1 + 3*u*k*k*(m1) + k*k*k*d, u*u*u*y0(i) + 3*u*u*k*y0(i) + 3*u*k*k*ye + k*k*k*ye]; };
   const punto = (X, Y, r, col, a = 1) => { x.fillStyle = `rgba(${col},${.22 * a})`; x.beginPath(); x.arc(X, Y, r * 2.8, 0, 7); x.fill(); x.fillStyle = `rgba(${col},${a})`; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); };
-  const texto = (t, X, Y, al, tam = 15, col = '#c9d2cd', peso = 500) => { x.font = `${peso} ${tam}px Inter, system-ui, sans-serif`; x.textAlign = al; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(t, X, Y); };
+  const texto = (t, X, Y, al, tam = 15, col = '#d5e1f8', peso = 500) => { x.font = `${peso} ${tam}px Inter, system-ui, sans-serif`; x.textAlign = al; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(t, X, Y); };
   const MALO = 5;
   function pintar() {
     if (!W) return;
@@ -247,16 +247,16 @@
       x.lineTo(p.sx - p.r, p.cy + (i - 3.5) * H * .022); x.stroke();
       punto(p.x0, y0(i), 5, AZUL);
       if (p.ancho) texto(FUENTES[i][0], p.x0 - 18, y0(i), 'right');
-      for (let n = 0; n < 5; n++) { const k = (t * .16 + n / 5 + i * .137) % 1; const [X, Y] = curva(i, k, p); punto(X, Y, 2.6, '160,240,200', Math.min(1, k * 8)); }
-      for (let n = 0; n < 3; n++) { const k = (t * .3 + n / 3 + i * .09) % 1; punto(p.gx + (p.sx - p.r - p.gx) * k, p.cy + (i - 3.5) * H * (.035 - .013 * k), 2.6, '160,240,200'); }
+      for (let n = 0; n < 5; n++) { const k = (t * .16 + n / 5 + i * .137) % 1; const [X, Y] = curva(i, k, p); punto(X, Y, 2.6, '150,200,255', Math.min(1, k * 8)); }
+      for (let n = 0; n < 3; n++) { const k = (t * .3 + n / 3 + i * .09) % 1; punto(p.gx + (p.sx - p.r - p.gx) * k, p.cy + (i - 3.5) * H * (.035 - .013 * k), 2.6, '150,200,255'); }
     }
     for (let i = 0; i < 3; i++) {
       const Y = p.cy + (i - 1) * H * .26; x.strokeStyle = `rgba(${AZUL},.38)`; x.beginPath(); x.moveTo(p.sx + p.r, p.cy); x.bezierCurveTo((p.sx + p.ix) / 2, p.cy, (p.sx + p.ix) / 2, Y, p.ix, Y); x.stroke();
-      const k = (t * .35 + i / 3) % 1, u = 1 - k, X1 = p.sx + p.r, mx = (p.sx + p.ix) / 2; punto(u*u*u*X1 + 3*u*k*mx + k*k*k*p.ix, (u*u*u + 3*u*u*k) * p.cy + (3*u*k*k + k*k*k) * Y, 2.6, '160,240,200');
+      const k = (t * .35 + i / 3) % 1, u = 1 - k, X1 = p.sx + p.r, mx = (p.sx + p.ix) / 2; punto(u*u*u*X1 + 3*u*k*mx + k*k*k*p.ix, (u*u*u + 3*u*u*k) * p.cy + (3*u*k*k + k*k*k) * Y, 2.6, '150,200,255');
       punto(p.ix, Y, 6, AZUL); 
     }
     // cuenta
-    x.fillStyle = '#10291d'; x.strokeStyle = `rgb(${AZUL})`; x.lineWidth = 2; x.beginPath(); x.arc(p.sx, p.cy, p.r, 0, 7); x.fill(); x.stroke();
+    x.fillStyle = '#0f2c66'; x.strokeStyle = `rgb(${AZUL})`; x.lineWidth = 2; x.beginPath(); x.arc(p.sx, p.cy, p.r, 0, 7); x.fill(); x.stroke();
     if (p.ancho) { texto('Tu cuenta', p.sx, p.cy, 'center', 15, '#fff', 600); } else texto('Tu cuenta', p.sx, p.cy, 'center', 13, '#fff', 600);
     // escudo
     const mezcla = [0, 1, 2].map(i => Math.round(+AZUL.split(',')[i] * (1 - rojo) + +ROJO.split(',')[i] * rojo)).join(','), gh = H * .27;
@@ -269,7 +269,7 @@
       const [X, Y] = curva(MALO, Math.min(.86, s / 1.7 * .86), p); punto(X, Y, 8, ROJO);
       if (fase === 'fuera') { const k = quieto ? .5 : ((t - 0) * .9) % 1; x.strokeStyle = `rgba(${ROJO},${1 - k})`; x.lineWidth = 2; x.beginPath(); x.arc(X, Y, 10 + 34 * k, 0, 7); x.stroke(); }
     }
-    if (fase === 'pasa') { const k = Math.min(1, s / 1.6); if (k < .3) { const [X, Y] = curva(MALO, .86 + .14 * k / .3, p); punto(X, Y, 8, '205,255,228'); } else { const q = (k - .3) / .7; punto(p.gx + (p.sx - p.gx) * q, p.cy + 1.5 * H * .035 * (1 - q), 8, '205,255,228'); } }
+    if (fase === 'pasa') { const k = Math.min(1, s / 1.6); if (k < .3) { const [X, Y] = curva(MALO, .86 + .14 * k / .3, p); punto(X, Y, 8, '190,225,255'); } else { const q = (k - .3) / .7; punto(p.gx + (p.sx - p.gx) * q, p.cy + 1.5 * H * .035 * (1 - q), 8, '190,225,255'); } }
   }
   const cambiar = (f, txt, mal, btn) => { fase = f; desde = reloj; estado.textContent = txt; estado.classList.toggle('mal', mal); boton.disabled = !btn; if (btn) boton.textContent = btn; };
   const avanzar = dt => {
