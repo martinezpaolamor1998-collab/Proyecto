@@ -119,7 +119,7 @@
     ['Protegido', 'Manejas datos personales o te auditan', 12900, 650, [['Al empezar', 5160], ['Cuando funciona en pruebas', 3870], ['Cuando el informe coincide con el origen', 3870]], 1075, ['Hasta 5 fuentes completas', '20 tablas vigiladas', '3 tablas para informes', 'Control, panel y avisos', 'Seguridad reforzada: datos personales ocultos según el puesto, red restringida y entrada con la cuenta de tu empresa', 'Expediente para tu auditor', 'Formación de tu equipo'], 'Elegir Protegido']
   ];
   const usd = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.') + ' USD';
-  let cuotas = false, conSoporte = false, base = 1;
+  let cuotas = false, conSoporte = false;
   $('planes').innerHTML = PLANES.map(([n, q, , , , , l, b], i) => `<article class="plan"${i ? '' : ' id="piloto"'}><h3>${n}</h3><p class="quien">${q}</p><div class="costo"></div><a class="boton${i ? '' : ' borde'}" href="#contacto" data-plan="${i}">${b}</a><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></article>`).join('');
   const precio = i => {
     const [, , una, mes, hitos, cuota] = PLANES[i], enCuotas = cuotas && cuota;
@@ -129,74 +129,18 @@
     return `<p class="monto"><b>${grande}</b><span>${bajo}</span></p><p class="sop">${sop}</p>${pasos}`;
   };
 
-  // Extras: [nombre, para qué, pago único, al mes, paso; sin paso es sí o no]
-  const EXTRAS = [
-    ['Fuentes adicionales', 'Conectar otro sistema con todas las tablas que elijas', 480, 0, 1],
-    ['Tablas vigiladas adicionales', 'Llevar más datos a tus informes. A partir de 100, precio por volumen', 75, 0, 1],
-    ['Agente Reparador', 'Tu equipo recibe el arreglo probado, no una alarma', 5800, 180],
-    ['Agente Analista', 'Llegas a la reunión sabiendo qué preguntar', 4600, 180],
-    ['Agente Guardián de costos', 'Encuentra gasto de Snowflake que no aporta', 3600, 180],
-    ['Diagnóstico para traer tu base de datos', 'Ves el precio cerrado antes de decidir, y se descuenta de la migración', 1500, 0]
-  ], cant = EXTRAS.map(() => 0);
-  $('extras').innerHTML = EXTRAS.map(([n, d, u, m, p], i) => `<li><div><b>${n}</b><span>${d}</span><small>${usd(u)}${p ? ' cada una' : ''}${m ? ` y ${usd(m)} al mes` : ''}</small></div>${p ? `<div class="pasos"><button type="button" data-x="${i}" data-d="-1" aria-label="Quitar: ${n}">−</button><output aria-label="${n}">0</output><button type="button" data-x="${i}" data-d="1" aria-label="Agregar: ${n}">+</button></div>` : `<label class="llave"><input type="checkbox" data-x="${i}" aria-label="${n}"><i aria-hidden="true"></i></label>`}</li>`).join('');
   const cobrar = () => {
     document.querySelectorAll('.costo').forEach((o, i) => { o.innerHTML = precio(i); });
     [...$('pago').children].forEach((o, i) => o.setAttribute('aria-pressed', !!i === cuotas));
-    [...$('base').children].forEach((o, i) => o.setAttribute('aria-pressed', i + 1 === base));
-    const [n, , una, mes] = PLANES[base], volumen = cant[1] >= 100;
-    const cuota = PLANES[base][5], filas = [cuotas ? [`Plan ${n}, en doce cuotas`, `${usd(cuota)} al mes`] : [`Plan ${n}`, una]], sinPrecio = volumen;
-    EXTRAS.forEach(([x, , u, , p], i) => { if (cant[i]) filas.push([p ? `${x}: ${cant[i]}` : x, i === 1 && volumen ? 'Por volumen' : u * cant[i]]); });
-    const T = filas.reduce((a, f) => a + (+f[1] || 0), 0), M = (cuotas ? cuota : 0) + (conSoporte ? mes : 0) + EXTRAS.reduce((a, e, i) => a + e[3] * cant[i], 0);
-    $('c-plan').textContent = 'Tu plan ' + n;
-    $('c-lineas').innerHTML = filas.map(([a, b]) => `<li><span>${a}</span><b>${typeof b === 'number' ? usd(b) : b}</b></li>`).join('') + (conSoporte ? `<li><span>Soporte mensual</span><b>${usd(mes)} al mes</b></li>` : '');
-    $('c-una').textContent = usd(T) + (sinPrecio ? ' + tablas' : ''); $('c-mes').textContent = usd(M);
-    $('c-nota').textContent = cuotas ? 'El total al mes incluye la cuota del plan, que se paga durante doce meses.' : 'Si ya hiciste el piloto, se restan 2.400 USD.';
-    document.querySelectorAll('#extras output').forEach((o, i) => { o.textContent = cant[i]; o.previousElementSibling.disabled = !cant[i]; });
-    return [n, filas, T, M, sinPrecio];
   };
   $('pago').addEventListener('click', e => { const o = e.target.closest('button'); if (o) { cuotas = o === $('pago').children[1]; cobrar(); } });
-  $('base').addEventListener('click', e => { const o = e.target.closest('button'); if (o) { base = [...$('base').children].indexOf(o) + 1; cobrar(); } });
   $('soporte').addEventListener('change', e => { conSoporte = e.target.checked; cobrar(); });
-  $('extras').addEventListener('click', e => { const o = e.target.closest('button'); if (o) { const i = +o.dataset.x; cant[i] = Math.max(0, cant[i] + +o.dataset.d); cobrar(); } });
-  $('extras').addEventListener('change', e => { if (e.target.dataset.x) { cant[+e.target.dataset.x] = e.target.checked ? 1 : 0; cobrar(); } });
   const forma = () => (cuotas ? 'en doce cuotas' : 'con pago por resultados') + (conSoporte ? ', con soporte mensual' : '');
-  $('planes').addEventListener('click', e => { const o = e.target.closest('[data-plan]'); if (!o) return; const i = +o.dataset.plan; if (i) { base = i; cobrar(); } plan = i ? `Quiero el plan ${PLANES[i][0]}, ${forma()}.` : 'Quiero empezar con el piloto de una fuente.'; escribir(); });
-  $('pedir').addEventListener('click', () => { const [n, f, T, M, v] = cobrar(), x = f.slice(1).map(a => a[0]); plan = `Quiero el plan ${n}, ${forma()}${x.length ? `. Extras: ${x.join('; ')}` : ''}. Total: ${[T ? usd(T) + ' una sola vez' : '', v ? 'las tablas por volumen' : '', M ? usd(M) + ' al mes' : ''].filter(Boolean).join(', más ')}.`; escribir(); });
+  $('planes').addEventListener('click', e => { const o = e.target.closest('[data-plan]'); if (!o) return; const i = +o.dataset.plan; plan = i ? `Quiero el plan ${PLANES[i][0]}, ${forma()}.` : 'Quiero empezar con el piloto de una fuente.'; escribir(); });
+  // El plan que se arma en la demo llega escrito al mensaje
+  addEventListener('certera:plan', e => { const [, n, ...x] = e.detail.split('\n'); plan = `Quiero el plan ${n}. ${x.join('. ')}.`; escribir(); });
   $('propuesta').addEventListener('click', () => { plan = 'Quiero una propuesta con precio para un producto.'; escribir(); });
   cobrar();
-
-  // Pruébalo: el visitante rompe el archivo de hoy y el control decide
-  {
-    const FILAS = [['208-0114', '2026-12-08', 'Tienda 1', '6', '486.34'], ['208-0057', '2026-12-08', 'Tienda 11', '4', '195.42'], ['208-0132', '2026-12-08', 'Tienda 3', '7', '304.39'], ['209-0001', '2026-12-09', 'Tienda 8', '5', '258.09'], ['208-0031', '2026-12-08', 'Tienda 9', '1', '19.07'], ['208-0088', '2026-12-08', 'Tienda 2', '5', '335.72'], ['209-0002', '2026-12-09', 'Tienda 3', '6', '369.38']];
-    // [botón, columna, valor, aviso, lo que cambia en el día 9 si nadie lo detiene]
-    const FALLOS = [['Importe negativo', 4, '-258.09', 'importe: −258.09 es negativo', -516], ['Fecha imposible', 1, '2026-12-39', 'fecha: el 39 de diciembre no existe', -258], ['Letras por números', 4, '25B.09', 'importe: «25B.09» no es un número', -258], ['Pedido repetido', 0, '209-0001', 'pedido: 209-0001 ya está en la línea 5', 258]];
-    const ANTES = [27317, 25236, 21550, 24999, 34197, 28481, 25355, 35601, 0], BIEN = [27317, 25236, 21550, 24999, 34197, 28481, 25355, 33354, 31211];
-    let malo = -1, paso = 'espera', con = true;
-    $('romper').innerHTML = FALLOS.map(([n]) => `<button type="button" aria-pressed="false">${n}</button>`).join('');
-    $('barras').innerHTML = ANTES.map((_, i) => `<div><i></i><span>${i + 1}</span></div>`).join('');
-    const pintarMando = () => {
-      const f = FALLOS[malo], filas = FILAS.map(x => [...x]);
-      if (f) { if (f[1]) filas[3][f[1]] = f[2]; else filas.push([...FILAS[3]]); }
-      const donde = f ? (f[1] ? 3 : 7) : -1, fuera = paso === 'fuera', colado = paso === 'colado', dentro = paso === 'dentro';
-      $('a-filas').innerHTML = filas.map((x, i) => `<tr class="${i === donde ? 'rota' : ''}"><th scope="row">${i === 7 ? 160 : i + 2}</th>${x.map((v, k) => `<td${i === donde && k === f[1] ? ' class="celda"' : ''}>${v}</td>`).join('')}</tr>${i === donde && fuera ? `<tr class="rota aviso"><th></th><td colspan="5">${f[3]}</td></tr>` : ''}`).join('');
-      $('a-nom').textContent = `ventas_2026-12-09.csv · ${f && !f[1] ? 159 : 158} filas`;
-      [...$('romper').children].forEach((o, i) => o.setAttribute('aria-pressed', i === malo));
-      const dias = dentro || colado ? [...BIEN] : [...ANTES]; if (colado) dias[8] += f[4];
-      const total = dias.reduce((a, b) => a + b, 0), max = 36500;
-      $('i-total').textContent = usd(total);
-      [...$('barras').children].forEach((o, i) => { o.className = i === 8 ? (dentro ? 'hoy' : colado ? 'mal' : 'falta') : ''; o.firstChild.style.height = (dias[i] || 29000) / max * 100 + '%'; });
-      $('mando').dataset.paso = paso; $('mando').classList.toggle('apagado', !con);
-      $('juicio').lastChild.textContent = dentro ? 'Sí. Todo está al día' : colado ? 'Parece normal, y está mal' : fuera ? 'Sí, hasta ayer. El archivo de hoy espera corrección' : 'Hasta ayer, sí. Falta el archivo de hoy';
-      $('dicta').innerHTML = dentro ? '<b>Dentro, una sola vez.</b> 158 filas revisadas. Tu informe ya incluye el día de hoy.' : colado ? `<b>Entró, y nadie se enteró.</b> Tu informe tiene una diferencia de ${Math.abs(f[4])} USD. Enciende el control y prueba otra vez.` : fuera ? '<b>No entra.</b> Tu equipo ya tiene el aviso, con la línea exacta. El informe sigue bien.' : paso === 'pasa' ? 'Revisando cada línea…' : f ? 'Listo para cargar. ¿Pasará el control?' : 'Elige un error, o carga el archivo como está.';
-      $('cargar').textContent = fuera ? 'Corregir y cargar' : dentro || colado ? 'Empezar de nuevo' : 'Cargar el archivo'; $('cargar').disabled = paso === 'pasa';
-      $('g-txt').textContent = con ? 'Control encendido' : 'Control apagado';
-    };
-    const cargar = () => { paso = 'pasa'; pintarMando(); setTimeout(() => { paso = malo < 0 ? 'dentro' : con ? 'fuera' : 'colado'; pintarMando(); }, quieto ? 0 : 1100); };
-    $('romper').addEventListener('click', e => { const o = e.target.closest('button'); if (!o || paso === 'pasa') return; const i = [...$('romper').children].indexOf(o); malo = malo === i && paso === 'espera' ? -1 : i; paso = 'espera'; pintarMando(); });
-    $('cargar').addEventListener('click', () => { if (paso === 'dentro' || paso === 'colado') { malo = -1; paso = 'espera'; pintarMando(); } else { if (paso === 'fuera') malo = -1; cargar(); } });
-    $('guardia').addEventListener('change', e => { con = e.target.checked; if (paso !== 'pasa' && paso !== 'dentro') paso = 'espera'; pintarMando(); });
-    pintarMando();
-  }
 
   // Portada: tres cifras distintas que terminan en una sola
   const datos = [...document.querySelectorAll('.dato:not(.total) b')], antesDe = datos.map(o => o.textContent), UNA = '1.236.480';
